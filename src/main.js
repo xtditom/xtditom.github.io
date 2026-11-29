@@ -9,18 +9,14 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { SceneManager } from "./scene/SceneManager.js";
 import { CyberGrid } from "./objects/CyberGrid.js";
+import { RisingMotes } from "./objects/RisingMotes.js";
+import { loadContributionChart } from "./ui/ContributionChart.js";
 import { Terminal } from "./ui/Terminal.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// ═══════════════════════════════════════════════════════════════
-// SCROLL RESTORATION — always start from top on refresh
-// ═══════════════════════════════════════════════════════════════
-if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-if (window.location.hash)
-  window.history.replaceState(null, null, window.location.pathname);
-window.scrollTo(0, 0);
-window.addEventListener("beforeunload", () => window.scrollTo(0, 0));
+const BACKGROUND_DELAY_MS = 5000;
+const BACKGROUND_FADE_MS = 1000;
 
 // ═══════════════════════════════════════════════════════════════
 // DETECT WEBGL + DEVICE CAPABILITIES
@@ -44,7 +40,15 @@ document.addEventListener("DOMContentLoaded", () => {
   window.scrollTo(0, 0);
   document.body.style.overflow = "hidden";
 
+  const contributionChart = document.querySelector(".tech__github-chart");
+  if (contributionChart) {
+    loadContributionChart(contributionChart).then((loaded) => {
+      if (loaded) ScrollTrigger.refresh(true);
+    });
+  }
+
   // ─── THREE.JS SCENE (Desktop + WebGL only) ───
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let scene = null;
   if (isDesktop && hasWebGL) {
     const canvas = document.getElementById("webgl-canvas");
@@ -52,17 +56,33 @@ document.addEventListener("DOMContentLoaded", () => {
       scene = new SceneManager(canvas);
       const isDark = document.documentElement.classList.contains("dark");
 
-      const grid = new CyberGrid();
+      const grid = new CyberGrid(reducedMotion);
       grid.setTheme(isDark);
       scene.addObject(grid);
 
-      // Render loop
-      const animate = () => {
-        scene.update();
-        requestAnimationFrame(animate);
-      };
-      animate();
+      if (!reducedMotion) {
+        const motes = new RisingMotes(
+          scene.camera, BACKGROUND_FADE_MS / 1000, scene.renderer.getPixelRatio(),
+        );
+        motes.setTheme(isDark);
+        scene.addObject(motes);
+      }
     }
+  }
+
+  function animateBackground() {
+    scene.update();
+    requestAnimationFrame(animateBackground);
+  }
+
+  function revealBackground() {
+    if (scene) {
+      scene.timer.reset();
+      animateBackground();
+    }
+    const page = document.documentElement;
+    page.style.setProperty("--background-fade-duration", `${BACKGROUND_FADE_MS}ms`);
+    page.classList.add("background-visible");
   }
 
   // ─── LENIS SMOOTH SCROLL ───
@@ -71,6 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
     easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     smoothWheel: true,
   });
+  lenis.stop();
 
   lenis.on("scroll", ScrollTrigger.update);
 
@@ -119,6 +140,8 @@ document.addEventListener("DOMContentLoaded", () => {
         onComplete: () => {
           preloader.style.display = "none";
           document.body.style.overflow = "";
+          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+          window.setTimeout(revealBackground, Math.max(0, BACKGROUND_DELAY_MS - performance.now()));
           lenis.start();
           animateHero();
         },
@@ -144,18 +167,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ─── HERO REVEAL ───
   function animateHero() {
-    gsap.to("[data-scroll-reveal]", {
+    if (!reducedMotion) {
+      gsap.set(".hero__name-highlight, .section__title-highlight", { "--highlight-progress": "0%" });
+      gsap.to(".hero__name-highlight", {
+        "--highlight-progress": "100%",
+        duration: 0.85,
+        delay: 0.35,
+        ease: "power2.inOut",
+      });
+    }
+
+    gsap.set(".section--hero [data-scroll-reveal]", {
       y: 0,
       opacity: 1,
-      duration: 0,
     });
-
-    // Re-hide for scroll triggers (except hero which reveals immediately)
-    document
-      .querySelectorAll(".section:not(.section--hero) [data-scroll-reveal]")
-      .forEach((el) => {
-        gsap.set(el, { y: 40, opacity: 0 });
-      });
 
     // Hero content — stagger each child element one by one
     const heroItems = document.querySelectorAll(
@@ -173,20 +198,38 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Set up scroll-triggered reveals for other sections
+    const slideDistance = reducedMotion ? 0 : Math.min(120, window.innerWidth * 0.11);
     document
       .querySelectorAll(".section:not(.section--hero) [data-scroll-reveal]")
       .forEach((el) => {
-        gsap.to(el, {
+        const side = el.dataset.scrollReveal;
+        const fromSide = side === "left" || side === "right";
+        gsap.set(el, fromSide
+          ? { opacity: 0, "--scroll-reveal-x": `${side === "left" ? -slideDistance : slideDistance}px` }
+          : { opacity: 0, y: 40 });
+
+        const reveal = gsap.timeline({
           scrollTrigger: {
             trigger: el,
             start: "top 80%",
-            toggleActions: "play none none reverse",
+            once: true,
+            toggleActions: "play none none none",
           },
-          y: 0,
+        });
+        reveal.to(el, {
+          ...(fromSide ? { "--scroll-reveal-x": "0px" } : { y: 0 }),
           opacity: 1,
           duration: 1.2,
           ease: "power3.out",
         });
+        const highlight = el.querySelector(".section__title-highlight");
+        if (highlight && !reducedMotion) {
+          reveal.to(highlight, {
+            "--highlight-progress": "100%",
+            duration: 0.85,
+            ease: "power2.inOut",
+          }, 0.18);
+        }
       });
 
     // Terminal entrance animation
@@ -204,7 +247,8 @@ document.addEventListener("DOMContentLoaded", () => {
           scrollTrigger: {
             trigger: "#terminal",
             start: "top 75%",
-            toggleActions: "play none none reverse",
+            once: true,
+            toggleActions: "play none none none",
           },
           scaleY: 1,
           scaleX: 1,
@@ -218,6 +262,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Tech items batch animation
     ScrollTrigger.batch(".tech__item", {
       start: "top 85%",
+      once: true,
       onEnter: (elements) =>
         gsap.to(elements, {
           opacity: 1,
@@ -227,8 +272,6 @@ document.addEventListener("DOMContentLoaded", () => {
           ease: "power3.out",
           overwrite: true,
         }),
-      onLeaveBack: (elements) =>
-        gsap.set(elements, { opacity: 0, y: 16, overwrite: true }),
     });
 
     // Set initial state for tech items

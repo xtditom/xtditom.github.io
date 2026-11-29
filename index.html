@@ -2,6 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Set scroll restoration before GSAP initializes or the browser finds an anchor. -->
+    <script>
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      if (location.hash) {
+        history.replaceState(history.state, "", location.pathname + location.search);
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Ditom Baroi Antu | xtditom</title>
     <link
@@ -199,8 +206,8 @@
               local privacy and performance.
             </p>
           </div>
-          <div class="featured__layout" data-scroll-reveal>
-            <div class="featured__image-wrap">
+          <div class="featured__layout">
+            <div class="featured__image-wrap" data-scroll-reveal="left">
               <div
                 class="featured__image-container"
                 id="featured-image-container"
@@ -223,8 +230,8 @@
                 <span class="featured__tap-hint">Tap to preview</span>
               </div>
             </div>
-            <div class="featured__details">
-              <p class="featured__label">Featured Extension</p>
+            <div class="featured__details" data-scroll-reveal="right">
+              <p class="featured__label">I / Featured Extension</p>
               <h3 class="featured__project-name">YourDynamicDashboard</h3>
               <div class="featured__desc-card">
                 <p>
@@ -324,6 +331,7 @@
                     viewBox="0 0 24 24"
                   >
                     <path
+                      id="featured-github-mark"
                       fill-rule="evenodd"
                       d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
                       clip-rule="evenodd"
@@ -355,6 +363,142 @@
                 </a>
               </div>
             </div>
+          </div>
+          <div class="featured__more">
+            <article
+              class="featured__compact"
+              data-scroll-reveal="left"
+              aria-labelledby="work-ytdl"
+            >
+              <div class="featured__compact-card">
+                <p class="featured__label">II / In development</p>
+                <h3 id="work-ytdl">YTDL</h3>
+                <p class="featured__compact-description">
+                  A Windows desktop app for downloading video and extracting
+                  audio. It wraps yt-dlp and FFmpeg in an Electron interface
+                  with controls for resolution, frame rate, and audio bitrate.
+                  The app sets up its media tools on first launch.
+                </p>
+              </div>
+              <div class="featured__compact-footer">
+                <div class="featured__compact-actions">
+                  <a
+                    class="featured__link"
+                    href="https://github.com/xtditom/ytdl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="YTDL on GitHub"
+                    title="YTDL on GitHub"
+                  >
+                    <svg
+                      width="22"
+                      height="22"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <use href="#featured-github-mark" />
+                    </svg>
+                  </a>
+                  <a
+                    class="featured__link"
+                    href="https://github.com/xtditom/ytdl/releases"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="YTDL Releases"
+                    title="YTDL Releases"
+                  >
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        id="featured-release-mark"
+                        d="M3 3h8l10 10a2 2 0 0 1 0 2.83L15.83 21A2 2 0 0 1 13 21L3 11V3Zm4.5 4.5h.01"
+                      />
+                    </svg>
+                  </a>
+                </div>
+                <ul class="featured__compact-stack" aria-label="Technologies">
+                  <li>JavaScript</li>
+                  <li>Electron</li>
+                  <li>yt-dlp</li>
+                  <li>FFmpeg</li>
+                </ul>
+              </div>
+            </article>
+            <article
+              class="featured__compact featured__compact--right"
+              data-scroll-reveal="right"
+              aria-labelledby="work-islanddesk"
+            >
+              <div class="featured__compact-card">
+                <p class="featured__label">III / Preview</p>
+                <h3 id="work-islanddesk">IslandDesk</h3>
+                <p class="featured__compact-description">
+                  A Windows desktop widget that expands from a compact clock
+                  and media display into dashboards for media playback, system
+                  monitoring, and Windows shortcuts. It also includes a
+                  temporary shelf for files you want to keep close at hand.
+                </p>
+              </div>
+              <div class="featured__compact-footer">
+                <div class="featured__compact-actions">
+                  <a
+                    class="featured__link"
+                    href="https://github.com/xtditom/Island-Desk"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="IslandDesk on GitHub"
+                    title="IslandDesk on GitHub"
+                  >
+                    <svg
+                      width="22"
+                      height="22"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <use href="#featured-github-mark" />
+                    </svg>
+                  </a>
+                  <a
+                    class="featured__link"
+                    href="https://github.com/xtditom/Island-Desk/releases"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="IslandDesk Releases"
+                    title="IslandDesk Releases"
+                  >
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <use href="#featured-release-mark" />
+                    </svg>
+                  </a>
+                </div>
+                <ul class="featured__compact-stack" aria-label="Technologies">
+                  <li>C#</li>
+                  <li>WPF</li>
+                  <li>.NET 10</li>
+                </ul>
+              </div>
+            </article>
           </div>
         </section>
 
@@ -401,17 +545,30 @@
               <span class="tech__arrow">&gt;</span> Open-Source Contributions
             </h3>
             <div class="tech__github-chart">
+              <!-- The grayscale chart encodes empty cells, labels, and activity as distinct shades. -->
+              <svg width="0" height="0" aria-hidden="true" focusable="false" class="tech__chart-filters">
+                <defs>
+                  <!-- Brightness bands, darkest first: level 4, level 3, labels, level 2, level 1, empty. -->
+                  <filter id="contribution-palette-light" color-interpolation-filters="sRGB">
+                    <feComponentTransfer>
+                      <feFuncR type="discrete" tableValues="0.110 0.110 0.110 0.110 0.192 0.318 0.298 0.424 0.769 0.769 0.769 0.769" />
+                      <feFuncG type="discrete" tableValues="0.243 0.243 0.243 0.243 0.341 0.353 0.455 0.565 0.804 0.804 0.804 0.804" />
+                      <feFuncB type="discrete" tableValues="0.047 0.047 0.047 0.047 0.075 0.314 0.114 0.180 0.753 0.753 0.753 0.753" />
+                    </feComponentTransfer>
+                  </filter>
+                  <filter id="contribution-palette-dark" color-interpolation-filters="sRGB">
+                    <feComponentTransfer>
+                      <feFuncR type="discrete" tableValues="0.769 0.769 0.769 0.769 0.639 0.714 0.459 0.310 0.204 0.204 0.204 0.204" />
+                      <feFuncG type="discrete" tableValues="0.953 0.953 0.953 0.953 0.835 0.745 0.639 0.463 0.227 0.227 0.227 0.227" />
+                      <feFuncB type="discrete" tableValues="0.455 0.455 0.455 0.455 0.298 0.702 0.208 0.157 0.200 0.200 0.200 0.200" />
+                    </feComponentTransfer>
+                  </filter>
+                </defs>
+              </svg>
               <img
-                src="https://ghchart.rshah.org/4d7c0f/xtditom"
-                alt="GitHub Contributions"
-                class="tech__chart-img tech__chart-img--light"
-                loading="lazy"
-                onerror="this.style.display = 'none'"
-              />
-              <img
-                src="https://ghchart.rshah.org/a3e635/xtditom"
-                alt="GitHub Contributions"
-                class="tech__chart-img tech__chart-img--dark"
+                src="https://ghchart.rshah.org/585858/xtditom"
+                alt="GitHub contribution activity over the past year"
+                class="tech__chart-img"
                 loading="lazy"
                 onerror="this.style.display = 'none'"
               />
@@ -431,8 +588,8 @@
               local-first applications.
             </p>
           </div>
-          <div class="rigs__cards" data-scroll-reveal>
-            <div class="rig-card">
+          <div class="rigs__cards">
+            <div class="rig-card" data-scroll-reveal="left">
               <div class="rig-card__header">
                 <div class="rig-card__pulse"></div>
                 <h3 class="rig-card__title">Workstation // SYS_00</h3>
@@ -469,7 +626,7 @@
                 </li>
               </ul>
             </div>
-            <div class="rig-card">
+            <div class="rig-card" data-scroll-reveal="right">
               <div class="rig-card__header">
                 <div class="rig-card__pulse"></div>
                 <h3 class="rig-card__title">
@@ -552,7 +709,7 @@
         <section id="contact" class="section section--contact">
           <div class="contact__header" data-scroll-reveal>
             <p class="contact__label">What's Next?</p>
-            <h2 class="contact__title">Get In Touch</h2>
+            <h2 class="contact__title"><span class="section__title-highlight">Get In Touch</span></h2>
             <p class="contact__subtitle">
               Whether you have a question about my work, an open-source
               collaboration idea, or just want to say hi, my inbox is always
@@ -655,16 +812,37 @@
               ></path></svg
           ></a>
           <a
-            href="https://linkedin.com/in/xtditom"
+            href="https://x.com/xtditom369"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="LinkedIn"
+            aria-label="X (Twitter)"
             class="footer__link"
             ><svg class="icon" fill="currentColor" viewBox="0 0 24 24">
               <path
-                d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
+                d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
               ></path></svg
           ></a>
+          <a
+            href="https://ditom.cyou"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="ditom.cyou"
+            class="footer__link"
+          >
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M10 13a4 4 0 0 0 6 .4l4-4a4 4 0 1 0-5.7-5.7l-2.3 2.3" />
+              <path d="M14 11a4 4 0 0 0-6-.4l-4 4a4 4 0 1 0 5.7 5.7l2.3-2.3" />
+            </svg>
+          </a>
           <a
             href="https://github.com/xtditom"
             target="_blank"
@@ -679,14 +857,14 @@
               ></path></svg
           ></a>
           <a
-            href="https://x.com/xtditom369"
+            href="https://linkedin.com/in/xtditom"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="X (Twitter)"
+            aria-label="LinkedIn"
             class="footer__link"
             ><svg class="icon" fill="currentColor" viewBox="0 0 24 24">
               <path
-                d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
+                d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
               ></path></svg
           ></a>
           <a

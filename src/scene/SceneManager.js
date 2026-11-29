@@ -5,6 +5,7 @@ export class SceneManager {
     this.canvas = canvas;
     this.scene = new THREE.Scene();
     this.timer = new THREE.Timer();
+    this.timer.connect(document);
     this.objects = [];
     this.mouse = new THREE.Vector2(0, 0);
     this.scrollProgress = 0;
@@ -215,6 +216,7 @@ export class SceneManager {
 
   destroy() {
     window.removeEventListener("resize", this._onResize);
+    this.timer.dispose();
     this.renderer.dispose();
     this.objects.forEach((obj) => {
       if (obj.dispose) obj.dispose();
