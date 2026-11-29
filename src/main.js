@@ -9,8 +9,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { SceneManager } from "./scene/SceneManager.js";
 import { CyberGrid } from "./objects/CyberGrid.js";
-import { ParticleField } from "./objects/ParticleField.js";
-import { DataStreams } from "./objects/DataStreams.js";
 import { Terminal } from "./ui/Terminal.js";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -57,14 +55,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const grid = new CyberGrid();
       grid.setTheme(isDark);
       scene.addObject(grid);
-
-      const streams = new DataStreams();
-      streams.setTheme(isDark);
-      scene.addObject(streams);
-
-      const particles = new ParticleField(350);
-      particles.setTheme(isDark);
-      scene.addObject(particles);
 
       // Render loop
       const animate = () => {
