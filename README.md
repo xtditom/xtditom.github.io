@@ -1,98 +1,79 @@
-# XTDITOM OS v2.0 🖥️
+# XTDITOM OS v2.0
 
-An immersive, OS-themed 3D portfolio built with Three.js, GSAP, and Vanilla JavaScript. Features a cyberpunk aesthetic, interactive CLI terminal, and scroll-reactive 3D environment.
+An interactive portfolio by Ditom Baroi Antu. It brings featured projects, a browser terminal, and a scroll-reactive 3D scene into an OS-themed interface.
 
-**Live:** [ditom.me](https://ditom.me)
+[Portfolio](https://ditom.me/) · [YourDynamicDashboard demo](https://ditom.me/ydd/) · [Social links](https://ditom.cyou/)
 
----
+## Highlights
 
-## ✨ Highlights
+- **3D background.** After about five seconds, the Three.js scene fades in. The grid rotates and the camera shifts as you scroll, while waves move across the mesh and particles rise and fade. Light and dark themes have distinct palettes, and the mobile layout uses a CSS background.
+- **Scroll animations.** Section headings and cards reveal once per page load. Reloading returns to the top, and the desktop background skips rising particles when reduced motion is requested.
+- **Contribution calendar.** The Tech Explorer displays the past year of GitHub activity with gaps between months, readable theme colors, and horizontal scrolling on narrow screens.
+- **Browser terminal and contact.** Use the terminal to explore the portfolio, change the theme, play Snake, or send a message. The contact form and terminal `mail` command both use Formspree.
 
-- **Three.js 3D Background** — CyberGrid + ParticleField rendered on a WebGL canvas, with scroll-driven 180° rotation and mouse-tracked camera parallax
-- **27-Command CLI Terminal** — Fully interactive command-line interface with system info, portfolio data, games (Snake), weather API, ASCII art, and visual effects (Matrix rain, hack sim, glitch)
-- **Staggered Hero Animations** — Each hero element (greeting → name → tagline → bio → button) reveals one-by-one using GSAP stagger
-- **Scroll-Reactive Scene** — The 3D background rotates a full 180° as the user scrolls, with smoothly interpolated fog density, camera depth, and lighting shifts
-- **Cross-Browser Extension** — Featured project (YourDynamicDashboard) available on Chrome Web Store, Firefox Add-ons, and Edge Add-ons
-- **Lenis Smooth Scroll** — Buttery-smooth scrolling with GSAP ScrollTrigger integration
-- **Dark/Light Theme** — Persistent theme with `localStorage`, OS preference sync, and live terminal command (`theme dark/light`)
-- **No Link Previews** — Browser statusbar URL previews are hidden for a cleaner experience
-- **Contact Form** — Async form submission via Formspree API, plus a `mail` command in the terminal
-- **Custom Cursor** — Hardware-accelerated dot + ring cursor with hover detection (desktop only)
-- **Magnetic Buttons** — Physics-based buttons that attract toward the cursor on hover
-- **Responsive Design** — Full 3D on desktop, graceful 2D fallback on mobile with touch-optimized interactions
+## Featured work
 
-## 🛠 Tech Stack
+| Project | What it does | Links |
+| --- | --- | --- |
+| **I. YourDynamicDashboard** | A new tab extension for Chrome, Firefox, and Edge that stores its data locally and uses IndexedDB for larger assets. | [GitHub](https://github.com/xtditom/YourDynamicDashboard) · [Demo](https://ditom.me/ydd/) |
+| **II. YTDL** | A Windows desktop app in development for downloading video and extracting audio. Its Electron interface wraps yt-dlp and FFmpeg. | [GitHub](https://github.com/xtditom/ytdl) · [Releases](https://github.com/xtditom/ytdl/releases) |
+| **III. IslandDesk** | A Windows desktop widget in preview with media controls, system monitoring, quick controls, and a temporary file shelf. Built with C#, WPF, and .NET 10. | [GitHub](https://github.com/xtditom/Island-Desk) · [Releases](https://github.com/xtditom/Island-Desk/releases) |
 
-| Layer | Technology |
-|---|---|
-| **3D Engine** | Three.js (WebGL2) |
-| **Animations** | GSAP + ScrollTrigger |
-| **Smooth Scroll** | Lenis |
-| **Bundler** | Vite |
-| **Styling** | Custom CSS (CSS Variables, Neo-Brutalist + Cyberpunk) |
-| **Logic** | Vanilla JavaScript (ES6+ Modules) |
-| **Contact** | Formspree API |
-| **Deployment** | GitHub Pages via GitHub Actions |
+Get YourDynamicDashboard from the [Chrome Web Store](https://chromewebstore.google.com/detail/fckmlnagohleefboaleepppikpdkckjn), [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/yourdynamicdashboard/), or [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/yourdynamicdashboard/phhofebhbmicnfhmmdgikiddaboljnec).
 
-## 📁 Project Structure
+## Run locally
 
-```
-portfolio/
-├── index.html              # Main HTML (all sections)
-├── src/
-│   ├── main.js             # Entry point — orchestrates everything
-│   ├── styles/
-│   │   └── index.css       # Full design system + components
-│   ├── scene/
-│   │   └── SceneManager.js # Three.js scene, camera, lighting, scroll
-│   ├── objects/
-│   │   ├── CyberGrid.js    # Animated wireframe grid
-│   │   └── ParticleField.js# Floating particle system
-│   └── ui/
-│       └── Terminal.js     # CLI terminal (27 commands)
-├── public/
-│   └── favicons/           # Dynamic favicons
-├── vite.config.js          # Vite configuration
-└── package.json
-```
-
-## 🚀 Getting Started
+Use Node.js **20.19 or newer within 20.x**, or **22.12 or newer**, and npm.
 
 ```bash
-# Clone
-git clone https://github.com/xtditom/portfolio.git
-cd portfolio
-
-# Install dependencies
-npm install
-
-# Start dev server
+git clone https://github.com/xtditom/xtditom.github.io.git
+cd xtditom.github.io
+npm ci
 npm run dev
-
-# Build for production
-npm run build
 ```
 
-## 💻 Terminal Commands
+Vite serves the portfolio at `http://localhost:3000/` and the YourDynamicDashboard page at `http://localhost:3000/ydd/`.
 
-| Category | Commands |
-|---|---|
-| **System** | `whoami`, `neofetch`, `theme`, `date`, `uptime`, `history` |
-| **Portfolio** | `projects`, `socials`, `skills`, `ls`, `cat [file]` |
-| **Communication** | `mail`, `echo`, `cowsay`, `fortune`, `ping`, `weather` |
-| **Visual & Games** | `matrix`, `hack`, `snake`, `glitch`, `rickroll` |
-| **Navigation** | `goto [section]`, `help`, `clear`, `start`, `exit` |
+```bash
+npm run build    # Build both pages into dist/
+npm run preview  # Preview the production build locally
+```
 
-## 🌐 Featured Project
+## Terminal
 
-**YourDynamicDashboard** — A high-performance new tab browser extension with 100% local-storage architecture.
+Type `help` in the System Terminal for the in-page command list.
 
-- [Chrome Web Store](https://chromewebstore.google.com/detail/fckmlnagohleefboaleepppikpdkckjn)
-- [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/yourdynamicdashboard/)
-- [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/yourdynamicdashboard/phhofebhbmicnfhmmdgikiddaboljnec)
-- [GitHub](https://github.com/xtditom/YourDynamicDashboard)
-- [Live Demo](https://ditom.me/YourDynamicDashboard)
+| Task | Example |
+| --- | --- |
+| Explore the portfolio | `whoami`, `projects`, `skills`, `socials` |
+| Navigate to a section | `goto work`, `goto tech`, `goto rigs`, `goto contact` |
+| Change themes | `theme light`, `theme dark` |
+| Look up weather | `weather Dhaka` |
+| Play a game or run a visual effect | `snake`, `matrix`, `glitch` |
+| Send a message | `mail` |
 
-## 📄 License
+Commands such as `ping` and `hack` are simulations. The contact form and `mail` can send real messages from the local site because they use the configured Formspree endpoint.
+
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| [`index.html`](index.html) | Main portfolio markup, featured work, and contact form |
+| [`src/main.js`](src/main.js) | Site startup, Lenis scrolling, GSAP reveals, and theme handling |
+| [`src/scene/SceneManager.js`](src/scene/SceneManager.js) | Three.js renderer, camera, and scroll response |
+| [`src/objects/`](src/objects/) | Scene effects, including the active `CyberGrid` and `RisingMotes` |
+| [`src/ui/`](src/ui/) | Terminal commands and the contribution calendar renderer |
+| [`src/styles/index.css`](src/styles/index.css) | Portfolio themes, layout, and CSS background |
+| [`ydd/`](ydd/) | YourDynamicDashboard project page, with React and OGL for its SideRays effect |
+| [`public/`](public/) | Static assets and the custom domain file |
+| [`vite.config.js`](vite.config.js) | Build configuration for `/` and `/ydd/` |
+
+## Hosting and services
+
+The [GitHub Pages workflow](.github/workflows/deploy.yml) installs dependencies, builds both pages, and publishes `dist/` after a push to `main`. It can also be run manually from GitHub Actions.
+
+The contribution calendar loads public activity from [GitHub Contributions API](https://github.com/grubersjoe/github-contributions-api) and falls back to a [ghchart](https://github.com/2016rshah/githubchart-api) image. Weather requests use [wttr.in](https://github.com/chubin/wttr.in), and the YourDynamicDashboard page loads some assets from external hosts.
+
+## Copyright
 
 © 2026 Ditom Baroi Antu. All rights reserved.
