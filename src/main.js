@@ -182,16 +182,17 @@ document.addEventListener("DOMContentLoaded", () => {
       .to(preloaderSteps, {
         opacity: 1,
         duration: 0.04,
-        stagger: 0.05,
+        stagger: 0.07,
         ease: "none",
       })
       .to(progressWrap, { opacity: 1, duration: 0.1 }, "-=0.2")
       .to(
         progressBar,
-        { width: "100%", duration: 0.35, ease: "power2.inOut" },
+        { width: "100%", duration: 0.5, ease: "power2.inOut" },
         "-=0.1",
       )
-      .to({}, { duration: 0.1 });
+      // Hold the finished screen long enough to be read
+      .to({}, { duration: 0.28 });
   }
 
   if (reducedMotion) finishBoot();
