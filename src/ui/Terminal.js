@@ -1,12 +1,12 @@
 import gsap from "gsap";
-import { REVISION } from "three";
 
 /**
  * Terminal CLI — Interactive command-line interface
  * 29 commands: system info, portfolio, communication, visual effects, games, navigation
  */
 export class Terminal {
-  constructor() {
+  constructor({ scrollToSection = (el) => el.scrollIntoView() } = {}) {
+    this.scrollToSection = scrollToSection;
     this.input = document.getElementById("cli-input");
     this.output = document.getElementById("cli-output");
     if (!this.input || !this.output) return;
@@ -64,10 +64,50 @@ export class Terminal {
   }
 
   _print(html) {
-    this.output.innerHTML += html;
+    // Append only, so screen readers announce just the new lines
+    this.output.insertAdjacentHTML("beforeend", html);
     requestAnimationFrame(() => {
       this.output.scrollTop = this.output.scrollHeight;
     });
+  }
+
+  // How many characters of a speech bubble fit across the terminal
+  _bubbleWidth() {
+    this.output.insertAdjacentHTML(
+      "beforeend",
+      '<pre aria-hidden="true" style="display:inline-block">0000000000</pre>',
+    );
+    const probe = this.output.lastElementChild;
+    const charWidth = probe.offsetWidth / 10;
+    probe.remove();
+    const style = getComputedStyle(this.output);
+    const room =
+      this.output.clientWidth -
+      parseFloat(style.paddingLeft) -
+      parseFloat(style.paddingRight) -
+      16;
+    return Math.max(8, Math.min(40, Math.floor(room / charWidth) - 4));
+  }
+
+  _cowBubble(message) {
+    const max = this._bubbleWidth();
+    // Break at spaces, and split only words longer than a whole line
+    const pattern = new RegExp(`(?=\\S)(?:.{1,${max}}(?=\\s|$)|\\S{${max}})`, "gu");
+    const lines = message.match(pattern) || [message];
+    const width = Math.max(...lines.map((line) => line.length));
+    const sides = (i) => {
+      if (lines.length === 1) return ["<", ">"];
+      if (i === 0) return ["/", "\\"];
+      return i === lines.length - 1 ? ["\\", "/"] : ["|", "|"];
+    };
+    return [
+      " " + "_".repeat(width + 2),
+      ...lines.map((line, i) => {
+        const [left, right] = sides(i);
+        return `${left} ${line.padEnd(width)} ${right}`;
+      }),
+      " " + "-".repeat(width + 2),
+    ].join("\n");
   }
 
   _formatUptime() {
@@ -329,9 +369,8 @@ export class Terminal {
         contact: "#contact",
       };
       if (target && sections[target]) {
-        document
-          .querySelector(sections[target])
-          ?.scrollIntoView({ behavior: "smooth" });
+        const section = document.querySelector(sections[target]);
+        if (section) this.scrollToSection(section);
         this._print(
           `<div style="color:#a3e635;margin-left:1rem">Navigating to: ${this._sanitize(target)}</div>`,
         );
@@ -400,12 +439,13 @@ export class Terminal {
     //\\\\\\\\\\\\\\
    //  \\\\\\\\\\\\\\
   //    \\\\\\\\\\\\\\
-</pre><div><span style="color:#fff;font-weight:700">ditom@sys_00</span><br><span style="color:var(--c-terminal-muted)">-------------------------</span><br><span style="color:#34d399;font-weight:700">OS:</span> XTDITOM OS v2.0<br><span style="color:#34d399;font-weight:700">Host:</span> Workstation // SYS_00<br><span style="color:#34d399;font-weight:700">Renderer:</span> Three.js r${REVISION}<br><span style="color:#34d399;font-weight:700">CPU:</span> Ryzen 5 5600GT<br><span style="color:#34d399;font-weight:700">GPU:</span> Radeon Vega 7<br><span style="color:#34d399;font-weight:700">Memory:</span> 16GB Dual Channel<br><span style="color:#34d399;font-weight:700">Uptime:</span> 18 Years</div></div>`);
+</pre><div><span style="color:#fff;font-weight:700">ditom@sys_00</span><br><span style="color:var(--c-terminal-muted)">-------------------------</span><br><span style="color:#34d399;font-weight:700">OS:</span> XTDITOM OS v2.0<br><span style="color:#34d399;font-weight:700">Host:</span> Workstation // SYS_00<br><span style="color:#34d399;font-weight:700">Renderer:</span> Three.js r${__THREE_REVISION__}<br><span style="color:#34d399;font-weight:700">CPU:</span> Ryzen 5 5600GT<br><span style="color:#34d399;font-weight:700">GPU:</span> Radeon Vega 7<br><span style="color:#34d399;font-weight:700">Memory:</span> 16GB Dual Channel<br><span style="color:#34d399;font-weight:700">Uptime:</span> 18 Years</div></div>`);
       // Show ASCII art on desktop
       const isMobileNeofetch = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
       if (!isMobileNeofetch) {
-        const ascii = this.output.querySelector(".neofetch-ascii:last-of-type");
-        if (ascii) ascii.style.display = "block";
+        const art = this.output.querySelectorAll(".neofetch-ascii");
+        const newest = art[art.length - 1];
+        if (newest) newest.style.display = "block";
       }
 
       // ═══════════════════════════════════════════════════
@@ -781,6 +821,7 @@ export class Terminal {
           gameOver = true;
           return;
         }
+        if (!e.key.startsWith("Arrow")) return;
         if (e.key === "ArrowUp" && dir.y !== 1) nextDir = { x: 0, y: -1 };
         else if (e.key === "ArrowDown" && dir.y !== -1)
           nextDir = { x: 0, y: 1 };
@@ -1054,7 +1095,7 @@ export class Terminal {
         const spinLines = this.output.querySelectorAll(".rickroll-spin");
         spinLines.forEach((el) => el.remove());
         this._print(
-          `<div class="rickroll-spin" style="color:var(--c-terminal-muted);margin-left:1rem">▶ ${randomSong.title}</div>`,
+          `<div class="rickroll-spin" aria-hidden="true" style="color:var(--c-terminal-muted);margin-left:1rem">▶ ${randomSong.title}</div>`,
         );
         spins++;
 
@@ -1177,14 +1218,9 @@ website&nbsp;&nbsp;&nbsp;= <a href="https://ditom.me" target="_blank" style="col
     } else if (cmd === "cowsay") {
       const message =
         args.slice(1).join(" ") || "Moo! Type something after cowsay";
-      const safeMsg = this._sanitize(message);
-      const len = message.length;
-      const top = " " + "_".repeat(len + 2);
-      const bottom = " " + "-".repeat(len + 2);
+      const bubble = this._sanitize(this._cowBubble(message));
       this
-        ._print(`<pre style="color:#a3e635;margin-left:1rem;line-height:1.3">${top}
-&lt; ${safeMsg} &gt;
-${bottom}
+        ._print(`<pre style="color:#a3e635;margin-left:1rem;line-height:1.3">${bubble}
         \\   ^__^
          \\  (oo)\\_______
             (__)\\       )\\/\\

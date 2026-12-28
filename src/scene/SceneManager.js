@@ -1,8 +1,9 @@
 import * as THREE from "three";
 
 export class SceneManager {
-  constructor(canvas) {
+  constructor(canvas, reducedMotion = false) {
     this.canvas = canvas;
+    this.reducedMotion = reducedMotion;
     this.scene = new THREE.Scene();
     this.timer = new THREE.Timer();
     this.timer.connect(document);
@@ -131,6 +132,12 @@ export class SceneManager {
     this.timer.update();
     const elapsed = this.timer.getElapsed();
     const delta = this.timer.getDelta();
+
+    // Reduced motion: the camera follows neither the pointer nor the scroll
+    if (this.reducedMotion) {
+      this.mouse.set(0, 0);
+      this.scrollProgress = this._prevScrollProgress = 0;
+    }
 
     // ── Scroll velocity (smoothed) ──
     const rawVelocity =

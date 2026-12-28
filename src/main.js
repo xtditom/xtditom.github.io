@@ -7,9 +7,6 @@ import "./styles/index.css";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { SceneManager } from "./scene/SceneManager.js";
-import { CyberGrid } from "./objects/CyberGrid.js";
-import { RisingMotes } from "./objects/RisingMotes.js";
 import { loadContributionChart } from "./ui/ContributionChart.js";
 import { Terminal } from "./ui/Terminal.js";
 
@@ -48,26 +45,35 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ─── THREE.JS SCENE (Desktop + WebGL only) ───
+  // Loaded on demand, so phones never download the 3D library
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let scene = null;
-  if (isDesktop && hasWebGL) {
+  const sceneReady =
+    isDesktop && hasWebGL ? createScene().catch(() => {}) : Promise.resolve();
+
+  async function createScene() {
     const canvas = document.getElementById("webgl-canvas");
-    if (canvas) {
-      scene = new SceneManager(canvas);
-      const isDark = document.documentElement.classList.contains("dark");
+    if (!canvas) return;
+    const [{ SceneManager }, { CyberGrid }, { RisingMotes }] = await Promise.all([
+      import("./scene/SceneManager.js"),
+      import("./objects/CyberGrid.js"),
+      import("./objects/RisingMotes.js"),
+    ]);
+    scene = new SceneManager(canvas, reducedMotion);
+    const isDark = document.documentElement.classList.contains("dark");
 
-      const grid = new CyberGrid(reducedMotion);
-      grid.setTheme(isDark);
-      scene.addObject(grid);
+    const grid = new CyberGrid(reducedMotion);
+    grid.setTheme(isDark);
+    scene.addObject(grid);
 
-      if (!reducedMotion) {
-        const motes = new RisingMotes(
-          scene.camera, BACKGROUND_FADE_MS / 1000, scene.renderer.getPixelRatio(),
-        );
-        motes.setTheme(isDark);
-        scene.addObject(motes);
-      }
+    if (!reducedMotion) {
+      const motes = new RisingMotes(
+        scene.camera, BACKGROUND_FADE_MS / 1000, scene.renderer.getPixelRatio(),
+      );
+      motes.setTheme(isDark);
+      scene.addObject(motes);
     }
+    scene.setScrollProgress(lenis.progress || 0);
   }
 
   function animateBackground() {
@@ -76,22 +82,31 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function revealBackground() {
-    if (scene) {
-      scene.timer.reset();
-      animateBackground();
-    }
-    const page = document.documentElement;
-    page.style.setProperty("--background-fade-duration", `${BACKGROUND_FADE_MS}ms`);
-    page.classList.add("background-visible");
+    sceneReady.then(() => {
+      if (scene) {
+        scene.timer.reset();
+        animateBackground();
+      }
+      const page = document.documentElement;
+      page.style.setProperty("--background-fade-duration", `${BACKGROUND_FADE_MS}ms`);
+      page.classList.add("background-visible");
+    });
   }
 
   // ─── LENIS SMOOTH SCROLL ───
   const lenis = new Lenis({
     duration: 1.4,
     easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    smoothWheel: true,
+    smoothWheel: !reducedMotion,
   });
   lenis.stop();
+
+  const scrollToSection = (target) =>
+    lenis.scrollTo(target, {
+      offset: -80, // Account for nav height
+      duration: 1.6,
+      immediate: reducedMotion,
+    });
 
   lenis.on("scroll", ScrollTrigger.update);
 
@@ -117,10 +132,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const target = document.querySelector(href);
       if (target) {
         e.preventDefault();
-        lenis.scrollTo(target, {
-          offset: -80, // Account for nav height
-          duration: 1.6,
-        });
+        // The skip link moves keyboard focus as well as the page
+        if (anchor.classList.contains("skip-link")) target.focus({ preventScroll: true });
+        scrollToSection(target);
       }
     });
   });
@@ -131,39 +145,46 @@ document.addEventListener("DOMContentLoaded", () => {
   const progressBar = document.getElementById("preloader-bar");
   const progressWrap = document.querySelector(".preloader__progress");
 
-  const bootTl = gsap.timeline({
-    onComplete: () => {
-      gsap.to(preloader, {
-        yPercent: -100,
-        duration: 0.5,
-        ease: "power4.inOut",
-        onComplete: () => {
-          preloader.style.display = "none";
-          document.body.style.overflow = "";
-          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-          window.setTimeout(revealBackground, Math.max(0, BACKGROUND_DELAY_MS - performance.now()));
-          lenis.start();
-          animateHero();
-        },
-      });
-    },
-  });
+  function finishBoot() {
+    preloader.style.display = "none";
+    document.body.style.overflow = "";
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    window.setTimeout(revealBackground, Math.max(0, BACKGROUND_DELAY_MS - performance.now()));
+    lenis.start();
+    animateHero();
+  }
 
-  // Animate boot text lines
-  bootTl
-    .to(preloaderSteps, {
-      opacity: 1,
-      duration: 0.04,
-      stagger: 0.05,
-      ease: "none",
-    })
-    .to(progressWrap, { opacity: 1, duration: 0.1 }, "-=0.2")
-    .to(
-      progressBar,
-      { width: "100%", duration: 0.35, ease: "power2.inOut" },
-      "-=0.1",
-    )
-    .to({}, { duration: 0.1 });
+  function playBootSequence() {
+    const bootTl = gsap.timeline({
+      onComplete: () => {
+        gsap.to(preloader, {
+          yPercent: -100,
+          duration: 0.5,
+          ease: "power4.inOut",
+          onComplete: finishBoot,
+        });
+      },
+    });
+
+    // Animate boot text lines
+    bootTl
+      .to(preloaderSteps, {
+        opacity: 1,
+        duration: 0.04,
+        stagger: 0.05,
+        ease: "none",
+      })
+      .to(progressWrap, { opacity: 1, duration: 0.1 }, "-=0.2")
+      .to(
+        progressBar,
+        { width: "100%", duration: 0.35, ease: "power2.inOut" },
+        "-=0.1",
+      )
+      .to({}, { duration: 0.1 });
+  }
+
+  if (reducedMotion) finishBoot();
+  else playBootSequence();
 
   // ─── HERO REVEAL ───
   function animateHero() {
@@ -187,7 +208,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ".hero__greeting, .hero__name, .hero__tagline, .hero__bio",
     );
     if (heroItems.length) {
-      gsap.set(heroItems, { y: 40, opacity: 0 });
+      gsap.set(heroItems, { y: reducedMotion ? 0 : 40, opacity: 0 });
       gsap.to(heroItems, {
         y: 0,
         opacity: 1,
@@ -206,7 +227,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const fromSide = side === "left" || side === "right";
         gsap.set(el, fromSide
           ? { opacity: 0, "--scroll-reveal-x": `${side === "left" ? -slideDistance : slideDistance}px` }
-          : { opacity: 0, y: 40 });
+          : { opacity: 0, y: reducedMotion ? 0 : 40 });
 
         const reveal = gsap.timeline({
           scrollTrigger: {
@@ -234,7 +255,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Terminal entrance animation
     const terminalEl = document.querySelector(".terminal");
-    if (terminalEl) {
+    if (terminalEl && !reducedMotion) {
       gsap.fromTo(
         terminalEl,
         {
@@ -275,7 +296,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // Set initial state for tech items
-    gsap.set(".tech__item", { opacity: 0, y: 16 });
+    gsap.set(".tech__item", { opacity: 0, y: reducedMotion ? 0 : 16 });
 
     // ─── ACTIVE NAV LINK HIGHLIGHTING ───
     setupActiveNav();
@@ -283,8 +304,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ─── ACTIVE NAV HIGHLIGHTING ───
   function setupActiveNav() {
-    const navLinks = document.querySelectorAll(".nav-hud__link[data-section]");
-    const sections = ["#hero", "#featured", "#tech", "#rigs", "#terminal"];
+    const navLinks = [
+      ...document.querySelectorAll(".nav-hud__link[data-section]"),
+      document.querySelector(".nav-hud__cta"),
+    ];
+    const sections = ["#hero", "#featured", "#tech", "#rigs", "#terminal", "#contact"];
 
     sections.forEach((sectionId, index) => {
       const section = document.querySelector(sectionId);
@@ -300,8 +324,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     function setActiveLink(index) {
-      navLinks.forEach((link) => link.classList.remove("is-active"));
-      if (navLinks[index]) navLinks[index].classList.add("is-active");
+      navLinks.forEach((link) => link?.classList.remove("is-active"));
+      navLinks[index]?.classList.add("is-active");
     }
   }
 
@@ -377,7 +401,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const mobileMenu = document.getElementById("mobile-menu");
 
   if (mobileMenuBtn && mobileMenu) {
-    const pageBehind = document.querySelectorAll("#main-content, .footer");
+    const pageBehind = document.querySelectorAll(".skip-link, #main-content, .footer");
     let isOpen = false;
     const setOpen = (open) => {
       isOpen = open;
@@ -416,38 +440,49 @@ document.addEventListener("DOMContentLoaded", () => {
   const img2 = document.getElementById("featured-img-2");
 
   if (imgContainer && img1 && img2) {
-    const showAlt = () => {
-      img1.style.opacity = "0";
-      img2.style.opacity = "1";
+    let showingAlt = false;
+    const show = (alt) => {
+      showingAlt = alt;
+      img1.style.opacity = alt ? "0" : "1";
+      img2.style.opacity = alt ? "1" : "0";
+      imgContainer.setAttribute("aria-pressed", String(alt));
     };
-    const showMain = () => {
-      img1.style.opacity = "1";
-      img2.style.opacity = "0";
+    const toggle = () => {
+      show(!showingAlt);
+      // Hide tap hint after first interaction
+      const hint = imgContainer.querySelector(".featured__tap-hint");
+      if (hint) hint.style.display = "none";
     };
 
     if (isDesktop) {
-      imgContainer.addEventListener("mouseenter", showAlt);
-      imgContainer.addEventListener("mouseleave", showMain);
+      imgContainer.addEventListener("mouseenter", () => show(true));
+      imgContainer.addEventListener("mouseleave", () => show(false));
     } else {
-      let toggled = false;
-      imgContainer.addEventListener("click", () => {
-        toggled = !toggled;
-        toggled ? showAlt() : showMain();
-        // Hide tap hint after first interaction
-        const hint = imgContainer.querySelector(".featured__tap-hint");
-        if (hint) hint.style.display = "none";
-      });
+      imgContainer.addEventListener("click", toggle);
     }
+    imgContainer.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      if (!e.repeat) toggle();
+    });
   }
 
   // ─── CONTACT FORM ───
   const contactForm = document.getElementById("contact-form");
   const formSuccess = document.getElementById("form-success");
+  const formError = document.getElementById("form-error");
   const submitBtn = contactForm?.querySelector("button[type='submit']");
 
-  if (contactForm && formSuccess && submitBtn) {
+  if (contactForm && formSuccess && formError && submitBtn) {
+    // The message sits under the button, which may be at the edge of the screen
+    const showError = (message) => {
+      formError.textContent = message;
+      formError.scrollIntoView({ block: "nearest" });
+    };
+
     contactForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      formError.textContent = "";
       const originalText = submitBtn.innerText;
       submitBtn.innerText = "Transmitting...";
       submitBtn.disabled = true;
@@ -461,9 +496,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         if (response.ok) {
           contactForm.style.display = "none";
-          formSuccess.classList.remove("hidden");
+          formSuccess.textContent =
+            "[OK] Payload delivered to secure node. Connection terminated.";
           setTimeout(() => {
-            formSuccess.classList.add("hidden");
+            formSuccess.textContent = "";
             contactForm.style.display = "";
             contactForm.reset();
             submitBtn.innerText = originalText;
@@ -471,13 +507,13 @@ document.addEventListener("DOMContentLoaded", () => {
             submitBtn.style.opacity = "";
           }, 3000);
         } else {
-          alert("[ERROR] Server rejected the payload.");
+          showError("[ERROR] Server rejected the payload.");
           submitBtn.innerText = originalText;
           submitBtn.disabled = false;
           submitBtn.style.opacity = "";
         }
       } catch {
-        alert("[ERROR] Network failure.");
+        showError("[ERROR] Network failure.");
         submitBtn.innerText = originalText;
         submitBtn.disabled = false;
         submitBtn.style.opacity = "";
@@ -506,9 +542,10 @@ document.addEventListener("DOMContentLoaded", () => {
       dotY = e.clientY;
     });
 
+    const follow = reducedMotion ? 1 : 0.15;
     const cursorLoop = () => {
-      ringX += (dotX - ringX) * 0.15;
-      ringY += (dotY - ringY) * 0.15;
+      ringX += (dotX - ringX) * follow;
+      ringY += (dotY - ringY) * follow;
       dot.style.transform = `translate(${dotX - 4}px, ${dotY - 4}px)`;
       ring.style.transform = `translate(${ringX - 18}px, ${ringY - 18}px)`;
       requestAnimationFrame(cursorLoop);
@@ -533,7 +570,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ─── MAGNETIC BUTTONS ───
-  if (isDesktop) {
+  if (isDesktop && !reducedMotion) {
     document.querySelectorAll(".magnetic-btn").forEach((btn) => {
       const xTo = gsap.quickTo(btn, "x", {
         duration: 1,
@@ -607,8 +644,8 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // ─── TERMINAL INIT ───
-  const terminal = new Terminal();
-  if (scene) terminal.setSceneManager(scene);
+  const terminal = new Terminal({ scrollToSection });
+  sceneReady.then(() => scene && terminal.setSceneManager(scene));
 
   // ─── DYNAMIC ACCENT COLORS ON TECH HOVER ───
   const techColors = {

@@ -163,6 +163,23 @@ img {
 
 .hidden { display: none !important; }
 
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 101;
+  padding: 0.75rem 1rem;
+  background: var(--c-accent-bright);
+  color: #000;
+  border: 2px solid #000;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.875rem;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus { transform: none; }
+
 .icon {
   width: 1.25rem;
   height: 1.25rem;
@@ -506,6 +523,12 @@ img {
   box-shadow: none;
 }
 
+.nav-hud__cta.is-active,
+.dark .nav-hud__cta.is-active {
+  background: var(--c-accent-bright);
+  color: #000;
+}
+
 .nav-hud__cta:hover {
   background: var(--c-accent-bright);
   color: #000;
@@ -672,6 +695,9 @@ img {
   /* Keep the side slide-in offsets from widening the page on phones. */
   overflow-x: clip;
 }
+
+/* Focused only by the skip link; an outline round the whole page adds nothing */
+.main-content:focus { outline: none; }
 
 @media (min-width: 768px) {
   .main-content { padding: 0 3rem; padding-top: var(--nav-height); }
@@ -992,6 +1018,11 @@ img {
 
 .featured__image-container:hover {
   border-color: var(--c-accent);
+}
+
+.featured__image-container:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
 }
 
 .featured__img {
@@ -1569,6 +1600,7 @@ img {
   overflow-x: hidden;
   color: var(--c-terminal-text);
   line-height: 1.6;
+  overflow-wrap: break-word;
 }
 
 .terminal__muted { color: var(--c-terminal-muted); }
@@ -1774,6 +1806,23 @@ img {
   box-shadow: var(--shadow-md);
 }
 
+/* Always in the page so changes are announced; drawn only when it says something */
+.contact__success:empty {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.contact__error {
+  color: #f87171;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.contact__error:not(:empty) { margin-top: var(--space-md); }
+
 /* ═══════════════════════════════════════════════════════════════
    FOOTER
    ═══════════════════════════════════════════════════════════════ */
@@ -1810,10 +1859,15 @@ img {
 
 .footer__socials {
   display: flex;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .footer__link {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
   color: var(--c-text-muted);
   transition: color var(--duration-normal), transform var(--duration-normal);
 }
@@ -1913,4 +1967,17 @@ img {
 [data-scroll-reveal="left"],
 [data-scroll-reveal="right"] {
   translate: var(--scroll-reveal-x, 0px) 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   REDUCED MOTION
+   ═══════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .preloader { display: none; }
+
+  body::before,
+  .featured__tap-hint,
+  .rig-card__pulse::before {
+    animation: none;
+  }
 }

@@ -33,6 +33,11 @@
     />
     <meta property="og:url" content="https://ditom.me" />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://ditom.me/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ditom Baroi Antu, student developer and open-source contributor" />
+    <meta name="twitter:image" content="https://ditom.me/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Ditom Baroi Antu | xtditom" />
     <meta
@@ -55,6 +60,8 @@
 
     <!-- HTML Overlay Layer (UI on top of 3D scene) -->
     <div id="app">
+      <a href="#main-content" class="skip-link">Skip to content</a>
+
       <!-- ═══════════════════ PRELOADER / BOOT SEQUENCE ═══════════════════ -->
       <div id="preloader" class="preloader">
         <div class="preloader__content">
@@ -158,7 +165,7 @@
       </div>
 
       <!-- ═══════════════════ SCROLL CONTENT SECTIONS ═══════════════════ -->
-      <main id="main-content" class="main-content">
+      <main id="main-content" class="main-content" tabindex="-1">
         <!-- HERO -->
         <section id="hero" class="section section--hero">
           <div class="hero__content" data-scroll-reveal>
@@ -213,6 +220,10 @@
               <div
                 class="featured__image-container"
                 id="featured-image-container"
+                tabindex="0"
+                role="button"
+                aria-label="Show the second screenshot"
+                aria-pressed="false"
               >
                 <img
                   id="featured-img-2"
@@ -674,7 +685,7 @@
               <div class="terminal__dot terminal__dot--green"></div>
               <span class="terminal__titlebar-text">bash // xtditom.exe</span>
             </div>
-            <div id="cli-output" class="terminal__output">
+            <div id="cli-output" class="terminal__output" role="log" aria-label="Terminal output">
               <div>
                 <span class="terminal__muted">XTDITOM OS [Version 2.0.0]</span>
               </div>
@@ -780,9 +791,8 @@
                   </button>
                 </div>
               </form>
-              <div id="form-success" class="contact__success hidden">
-                [OK] Payload delivered to secure node. Connection terminated.
-              </div>
+              <p id="form-error" class="contact__error" role="alert"></p>
+              <div id="form-success" class="contact__success" role="status"></div>
             </div>
           </div>
         </section>
