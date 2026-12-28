@@ -4,7 +4,7 @@ import { saveTheme } from "./theme.js";
 
 /**
  * Terminal CLI — Interactive command-line interface
- * 29 commands: system info, portfolio, communication, visual effects, games, navigation
+ * Commands: system info, portfolio, communication, visual effects, games, navigation
  */
 export class Terminal {
   constructor({ scrollToSection = (el) => el.scrollIntoView() } = {}) {
@@ -171,7 +171,6 @@ export class Terminal {
       "mail",
       "matrix",
       "clear",
-      "exit",
       "history",
       "goto",
       "projects",
@@ -182,10 +181,8 @@ export class Terminal {
       "weather",
       "hack",
       "snake",
-      "rickroll",
       "cat",
       "ls",
-      "echo",
       "ping",
       "cowsay",
       "glitch",
@@ -297,22 +294,19 @@ export class Terminal {
 &nbsp;&nbsp;<b>cat [file]</b> — Read a file<br>
 <br><span style="color:#fff;font-weight:700">═══ COMMUNICATION ═══</span><br>
 &nbsp;&nbsp;<b>mail</b> — Send a direct message<br>
-&nbsp;&nbsp;<b>echo [text]</b> — Echo text back<br>
 &nbsp;&nbsp;<b>cowsay [text]</b> — Cow says your text<br>
 &nbsp;&nbsp;<b>fortune</b> — Random dev quote<br>
-&nbsp;&nbsp;<b>ping [host]</b> — Ping a server<br>
+&nbsp;&nbsp;<b>ping [host]</b> — Ping a server (simulated)<br>
 &nbsp;&nbsp;<b>weather [city]</b> — Weather report<br>
 <br><span style="color:#fff;font-weight:700">═══ VISUAL &amp; GAMES ═══</span><br>
 &nbsp;&nbsp;<b>matrix</b> — Matrix rain effect<br>
 &nbsp;&nbsp;<b>hack</b> — Penetration test sim<br>
 &nbsp;&nbsp;<b>snake</b> — Play Snake<br>
 &nbsp;&nbsp;<b>glitch</b> — System glitch effect<br>
-&nbsp;&nbsp;<b>rickroll</b> — ???<br>
 <br><span style="color:#fff;font-weight:700">═══ NAVIGATION ═══</span><br>
 &nbsp;&nbsp;<b>goto [section]</b> — Navigate to section<br>
 &nbsp;&nbsp;<b>history</b> — Command history<br>
-&nbsp;&nbsp;<b>clear</b> — Clear output<br>
-&nbsp;&nbsp;<b>exit</b> — Terminate session
+&nbsp;&nbsp;<b>clear</b> — Clear output
 </div>`);
 
       // ═══════════════════════════════════════════════════
@@ -508,23 +502,6 @@ export class Terminal {
       }, 5000);
 
       // ═══════════════════════════════════════════════════
-      //  EXIT
-      // ═══════════════════════════════════════════════════
-    } else if (cmd === "exit") {
-      this._print(
-        `<div style="color:#f87171;margin-left:1rem">Terminating session interface...</div>`,
-      );
-      this.input.disabled = true;
-
-      setTimeout(() => {
-        this._print(
-          `<div style="color:var(--c-terminal-muted);margin-left:1rem;margin-top:0.5rem">Session terminated. Type <span style="color:#fff;font-weight:700">'start'</span> to reboot.</div>`,
-        );
-        this.input.disabled = false;
-        this.input.focus();
-      }, 1200);
-
-      // ═══════════════════════════════════════════════════
       //  PROJECTS
       // ═══════════════════════════════════════════════════
     } else if (cmd === "projects") {
@@ -533,7 +510,13 @@ export class Terminal {
 <span style="color:#a3e635;font-weight:700">01.</span> <span style="color:#fff;font-weight:700">YourDynamicDashboard</span><br>
 &nbsp;&nbsp;&nbsp;&nbsp;High-performance new tab browser extension with 100% local storage.<br>
 &nbsp;&nbsp;&nbsp;&nbsp;<a href="https://chromewebstore.google.com/detail/fckmlnagohleefboaleepppikpdkckjn" target="_blank" style="color:#60a5fa">Chrome</a> · <a href="https://addons.mozilla.org/en-US/firefox/addon/yourdynamicdashboard/" target="_blank" style="color:#60a5fa">Firefox</a> · <a href="https://microsoftedge.microsoft.com/addons/detail/yourdynamicdashboard/phhofebhbmicnfhmmdgikiddaboljnec" target="_blank" style="color:#60a5fa">Edge</a> · <a href="https://github.com/xtditom/YourDynamicDashboard" target="_blank" style="color:#60a5fa">GitHub</a> · <a href="/ydd/" target="_blank" style="color:#60a5fa">Demo</a><br><br>
-<span style="color:#a3e635;font-weight:700">02.</span> <span style="color:#fff;font-weight:700">XTDITOM Portfolio v2.0</span><br>
+<span style="color:#a3e635;font-weight:700">02.</span> <span style="color:#fff;font-weight:700">YTDL</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;Windows desktop app for downloading video and extracting audio.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://github.com/xtditom/ytdl" target="_blank" style="color:#60a5fa">GitHub</a> · <a href="https://github.com/xtditom/ytdl/releases" target="_blank" style="color:#60a5fa">Releases</a><br><br>
+<span style="color:#a3e635;font-weight:700">03.</span> <span style="color:#fff;font-weight:700">IslandDesk</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;Windows desktop widget with media controls, system monitoring and shortcuts.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://github.com/xtditom/Island-Desk" target="_blank" style="color:#60a5fa">GitHub</a> · <a href="https://github.com/xtditom/Island-Desk/releases" target="_blank" style="color:#60a5fa">Releases</a><br><br>
+<span style="color:#a3e635;font-weight:700">04.</span> <span style="color:#fff;font-weight:700">XTDITOM Portfolio v2.0</span><br>
 &nbsp;&nbsp;&nbsp;&nbsp;3D interactive OS-themed portfolio — Three.js, GSAP, Vite.<br>
 &nbsp;&nbsp;&nbsp;&nbsp;<a href="https://ditom.me" target="_blank" style="color:#60a5fa">Live</a> · <a href="https://github.com/xtditom/xtditom.github.io" target="_blank" style="color:#60a5fa">GitHub</a>
 </div>`);
@@ -550,7 +533,7 @@ export class Terminal {
 <span style="color:#a3e635">Facebook</span>&nbsp;&nbsp;&nbsp;→ <a href="https://facebook.com/xtditom" target="_blank" style="color:#60a5fa">facebook.com/xtditom</a><br>
 <span style="color:#a3e635">Instagram</span>&nbsp;&nbsp;→ <a href="https://instagram.com/xtditom" target="_blank" style="color:#60a5fa">instagram.com/xtditom</a><br>
 <span style="color:#a3e635">Email</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ <a href="mailto:hello@ditom.me" style="color:#60a5fa">hello@ditom.me</a><br>
-<span style="color:#a3e635">Website</span>&nbsp;&nbsp;&nbsp;→ <a href="https://ditom.me" target="_blank" style="color:#60a5fa">ditom.me</a>
+<span style="color:#a3e635">All links</span>&nbsp;&nbsp;→ <a href="https://ditom.cyou" target="_blank" style="color:#60a5fa">ditom.cyou</a>
 </div>`);
 
       // ═══════════════════════════════════════════════════
@@ -997,7 +980,7 @@ export class Terminal {
       const target = args[1] || "ditom.me";
       const fakeIP = `${Math.floor(Math.random() * 200) + 50}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
       this._print(
-        `<div style="color:#a3e635;margin-left:1rem">PING ${this._sanitize(target)} (${fakeIP}): 56 data bytes</div>`,
+        `<div style="color:#a3e635;margin-left:1rem">PING ${this._sanitize(target)} (${fakeIP}): 56 data bytes (simulated)</div>`,
       );
       this.input.disabled = true;
 
@@ -1027,128 +1010,10 @@ export class Terminal {
       }, 800);
 
       // ═══════════════════════════════════════════════════
-      //  RICKROLL
-      // ═══════════════════════════════════════════════════
-    } else if (cmd === "rickroll") {
-      const songs = [
-        {
-          title: "Rick Astley - Never Gonna Give You Up",
-          url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-          lyrics: "🎵 Never gonna give you up, never gonna let you down...",
-        },
-        {
-          title: "Darude - Sandstorm",
-          url: "https://www.youtube.com/watch?v=y6120QOlsfU",
-          lyrics: "🎵 DU DU DU DU DU DUUUUU...",
-        },
-        {
-          title: "Nyan Cat",
-          url: "https://www.youtube.com/watch?v=QH2-TGUlwu4",
-          lyrics: "🐱 Nyan nyan nyan nyan nyan nyan nyan...",
-        },
-        {
-          title: "Toto - Africa",
-          url: "https://www.youtube.com/watch?v=FTQbiNvZqaY",
-          lyrics: "🎵 I bless the rains down in Africa...",
-        },
-        {
-          title: "A-ha - Take On Me",
-          url: "https://www.youtube.com/watch?v=djV11Xbc914",
-          lyrics: "🎵 Take on me... take me on...",
-        },
-        {
-          title: "Smash Mouth - All Star",
-          url: "https://www.youtube.com/watch?v=L_jWHffIx5E",
-          lyrics: "🎵 Somebody once told me the world is gonna roll me...",
-        },
-        {
-          title: "Bee Gees - Stayin' Alive",
-          url: "https://www.youtube.com/watch?v=fNFzfwLM72c",
-          lyrics: "🎵 Ah, ha, ha, ha, stayin' alive, stayin' alive...",
-        },
-        {
-          title: "PSY - Gangnam Style",
-          url: "https://www.youtube.com/watch?v=9bZkp7q19f0",
-          lyrics: "🎵 Oppan Gangnam Style...",
-        },
-        {
-          title: "Daft Punk - Around the World",
-          url: "https://www.youtube.com/watch?v=LKYPYj2XX80",
-          lyrics: "🎵 Around the world, around the world...",
-        },
-        {
-          title: "Europe - The Final Countdown",
-          url: "https://www.youtube.com/watch?v=9jK-NcRmVcw",
-          lyrics: "🎵 It's the final countdown... DUN DUN DUN DUN...",
-        },
-        {
-          title: "Survivor - Eye of the Tiger",
-          url: "https://www.youtube.com/watch?v=btPJPFnesV4",
-          lyrics: "🎵 Rising up, back on the street...",
-        },
-        {
-          title: "Bag Raiders - Shooting Stars",
-          url: "https://www.youtube.com/watch?v=feA64wXhbjo",
-          lyrics: "🎵 It's late and I'm awake, staring at the wall...",
-        },
-      ];
-
-      this._print(
-        `<div style="color:#a3e635;margin-left:1rem">[INIT] Music Roulette Protocol activated...</div>`,
-      );
-      this._print(
-        `<div style="color:#facc15;margin-left:1rem;margin-top:0.25rem">🎰 Spinning the wheel...</div>`,
-      );
-      this.input.disabled = true;
-
-      // Animated spinner effect
-      let spins = 0;
-      const totalSpins = 12;
-      const spinInterval = setInterval(() => {
-        const randomSong = songs[Math.floor(Math.random() * songs.length)];
-        // Clear previous spin line and print new one
-        const spinLines = this.output.querySelectorAll(".rickroll-spin");
-        spinLines.forEach((el) => el.remove());
-        this._print(
-          `<div class="rickroll-spin" aria-hidden="true" style="color:var(--c-terminal-muted);margin-left:1rem">▶ ${randomSong.title}</div>`,
-        );
-        spins++;
-
-        if (spins >= totalSpins) {
-          clearInterval(spinInterval);
-          // Remove spinner line
-          this.output
-            .querySelectorAll(".rickroll-spin")
-            .forEach((el) => el.remove());
-
-          // Pick final song
-          const pick = songs[Math.floor(Math.random() * songs.length)];
-          this._print(
-            `<div style="color:#a3e635;margin-left:1rem;margin-top:0.5rem">🎯 <span style="color:#fff;font-weight:700">${pick.title}</span></div>`,
-          );
-          this._print(
-            `<div style="color:#a3e635;margin-left:1rem">${pick.lyrics}</div>`,
-          );
-
-          setTimeout(() => {
-            this._print(
-              `<div style="color:#facc15;margin-left:1rem;margin-top:0.25rem">Opening... <a href="${pick.url}" target="_blank" style="color:#60a5fa">Click here if blocked</a></div>`,
-            );
-            window.open(pick.url, "_blank", "noopener");
-            this.input.disabled = false;
-            this.input.focus();
-          }, 1000);
-        }
-      }, 150);
-
-      // ═══════════════════════════════════════════════════
       //  LS
       // ═══════════════════════════════════════════════════
     } else if (cmd === "ls") {
       this._print(`<div style="margin-left:1rem">
-<span style="color:#60a5fa;font-weight:700">about/</span>&nbsp;&nbsp;&nbsp;
-<span style="color:#60a5fa;font-weight:700">projects/</span>&nbsp;&nbsp;&nbsp;
-<span style="color:#60a5fa;font-weight:700">skills/</span><br>
 <span style="color:#a3e635">resume.txt</span>&nbsp;&nbsp;&nbsp;
 <span style="color:#a3e635">socials.cfg</span>&nbsp;&nbsp;&nbsp;
 <span style="color:#a3e635">readme.md</span><br>
@@ -1184,10 +1049,10 @@ export class Terminal {
 Interactive 3D portfolio powered by Three.js, GSAP, and Vite.<br>
 Built with zero frameworks — pure vanilla JavaScript.<br><br>
 <span style="color:#34d399;font-weight:700">Features:</span><br>
-&nbsp;&nbsp;• CyberGrid + Particle Field 3D background<br>
-&nbsp;&nbsp;• Interactive CLI terminal with 29 commands<br>
+&nbsp;&nbsp;• CyberGrid + Rising Motes 3D background<br>
+&nbsp;&nbsp;• Interactive CLI terminal<br>
 &nbsp;&nbsp;• Neo-brutalist + cyberpunk design system<br>
-&nbsp;&nbsp;• Responsive with mobile 2D fallback<br><br>
+&nbsp;&nbsp;• Responsive, with a lighter background on phones<br><br>
 <span style="color:#34d399">→</span> <a href="https://github.com/xtditom" target="_blank" style="color:#60a5fa">github.com/xtditom</a>
 </div>`,
         "socials.cfg": `<div style="margin-left:1rem">
@@ -1195,8 +1060,10 @@ Built with zero frameworks — pure vanilla JavaScript.<br><br>
 github&nbsp;&nbsp;&nbsp;&nbsp;= <a href="https://github.com/xtditom" target="_blank" style="color:#60a5fa">github.com/xtditom</a><br>
 linkedin&nbsp;&nbsp;= <a href="https://linkedin.com/in/xtditom" target="_blank" style="color:#60a5fa">linkedin.com/in/xtditom</a><br>
 twitter&nbsp;&nbsp;&nbsp;= <a href="https://x.com/xtditom369" target="_blank" style="color:#60a5fa">x.com/xtditom369</a><br>
+facebook&nbsp;&nbsp;= <a href="https://facebook.com/xtditom" target="_blank" style="color:#60a5fa">facebook.com/xtditom</a><br>
+instagram&nbsp;= <a href="https://instagram.com/xtditom" target="_blank" style="color:#60a5fa">instagram.com/xtditom</a><br>
 email&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <a href="mailto:hello@ditom.me" style="color:#60a5fa">hello@ditom.me</a><br>
-website&nbsp;&nbsp;&nbsp;= <a href="https://ditom.me" target="_blank" style="color:#60a5fa">ditom.me</a>
+links&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <a href="https://ditom.cyou" target="_blank" style="color:#60a5fa">ditom.cyou</a>
 </div>`,
         ".env": `<div style="color:#f87171;margin-left:1rem">[PERMISSION DENIED] Nice try. Classified data. 🔒</div>`,
         ".gitignore": `<div style="margin-left:1rem;color:#a3e635">node_modules/<br>dist/<br>.legacy/<br>.env*.local<br>.DS_Store<br>.idea/<br>.vscode/</div>`,
@@ -1212,19 +1079,6 @@ website&nbsp;&nbsp;&nbsp;= <a href="https://ditom.me" target="_blank" style="col
         this._print(
           `<div style="color:#f87171;margin-left:1rem">cat: ${this._sanitize(file)}: No such file or directory</div>`,
         );
-      }
-
-      // ═══════════════════════════════════════════════════
-      //  ECHO
-      // ═══════════════════════════════════════════════════
-    } else if (cmd === "echo") {
-      const text = args.slice(1).join(" ");
-      if (text) {
-        this._print(
-          `<div style="color:#a3e635;margin-left:1rem">${this._sanitize(text)}</div>`,
-        );
-      } else {
-        this._print(`<div style="margin-left:1rem"><br></div>`);
       }
 
       // ═══════════════════════════════════════════════════
