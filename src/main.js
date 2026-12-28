@@ -99,6 +99,16 @@ document.addEventListener("DOMContentLoaded", () => {
     duration: 1.4,
     easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     smoothWheel: !reducedMotion,
+    // The terminal and message box keep the wheel only while they can still
+    // scroll that way. Otherwise Lenis moves the page, so it stays smooth.
+    virtualScroll: ({ deltaY, event }) => {
+      const box =
+        event.type === "wheel" && event.target.closest("#cli-output, #message");
+      if (!box) return true;
+      return deltaY < 0
+        ? box.scrollTop < 1
+        : box.scrollTop + box.clientHeight > box.scrollHeight - 1;
+    },
   });
   lenis.stop();
 
