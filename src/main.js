@@ -135,7 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
     onComplete: () => {
       gsap.to(preloader, {
         yPercent: -100,
-        duration: 0.8,
+        duration: 0.5,
         ease: "power4.inOut",
         onComplete: () => {
           preloader.style.display = "none";
@@ -153,17 +153,17 @@ document.addEventListener("DOMContentLoaded", () => {
   bootTl
     .to(preloaderSteps, {
       opacity: 1,
-      duration: 0.06,
-      stagger: 0.12,
+      duration: 0.04,
+      stagger: 0.05,
       ease: "none",
     })
-    .to(progressWrap, { opacity: 1, duration: 0.2 }, "-=0.2")
+    .to(progressWrap, { opacity: 1, duration: 0.1 }, "-=0.2")
     .to(
       progressBar,
-      { width: "100%", duration: 0.6, ease: "power2.inOut" },
+      { width: "100%", duration: 0.35, ease: "power2.inOut" },
       "-=0.1",
     )
-    .to({}, { duration: 0.3 });
+    .to({}, { duration: 0.1 });
 
   // ─── HERO REVEAL ───
   function animateHero() {
@@ -192,7 +192,7 @@ document.addEventListener("DOMContentLoaded", () => {
         y: 0,
         opacity: 1,
         duration: 0.6,
-        stagger: 0.15,
+        stagger: 0.08,
         ease: "power3.out",
       });
     }
@@ -375,23 +375,39 @@ document.addEventListener("DOMContentLoaded", () => {
   // ─── MOBILE MENU ───
   const mobileMenuBtn = document.getElementById("mobile-menu-btn");
   const mobileMenu = document.getElementById("mobile-menu");
-  const mobileLinks = document.querySelectorAll(
-    ".mobile-menu__link, .mobile-menu__cta",
-  );
 
   if (mobileMenuBtn && mobileMenu) {
+    const pageBehind = document.querySelectorAll("#main-content, .footer");
     let isOpen = false;
-    const toggle = () => {
-      isOpen = !isOpen;
-      mobileMenuBtn.classList.toggle("is-open", isOpen);
-      mobileMenu.classList.toggle("is-open", isOpen);
-      document.body.style.overflow = isOpen ? "hidden" : "";
+    const setOpen = (open) => {
+      isOpen = open;
+      mobileMenuBtn.classList.toggle("is-open", open);
+      mobileMenuBtn.setAttribute("aria-expanded", String(open));
+      mobileMenu.classList.toggle("is-open", open);
+      // Only what can be seen takes keyboard focus
+      mobileMenu.inert = !open;
+      pageBehind.forEach((el) => (el.inert = open));
+      document.body.style.overflow = open ? "hidden" : "";
+      if (open) lenis.stop();
+      else lenis.start();
     };
 
-    mobileMenuBtn.addEventListener("click", toggle);
-    mobileLinks.forEach((link) =>
-      link.addEventListener("click", () => isOpen && toggle()),
-    );
+    mobileMenuBtn.addEventListener("click", () => setOpen(!isOpen));
+    // Capture: close and restart scrolling before the anchor handler scrolls
+    document
+      .querySelectorAll(".mobile-menu__link, .mobile-menu__cta, .nav-hud__logo")
+      .forEach((link) =>
+        link.addEventListener("click", () => isOpen && setOpen(false), true),
+      );
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !isOpen) return;
+      setOpen(false);
+      mobileMenuBtn.focus();
+    });
+    // Wide screens have no menu button, so never leave the menu open there
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", (e) => {
+      if (e.matches && isOpen) setOpen(false);
+    });
   }
 
   // ─── FEATURED IMAGE CROSSFADE ───
@@ -477,6 +493,8 @@ document.addEventListener("DOMContentLoaded", () => {
     ring.className = "cursor-ring";
     document.body.appendChild(dot);
     document.body.appendChild(ring);
+    // Only now may the system cursor be hidden
+    document.documentElement.classList.add("has-custom-cursor");
 
     let dotX = 0,
       dotY = 0,
@@ -568,19 +586,11 @@ document.addEventListener("DOMContentLoaded", () => {
       link.removeAttribute("href");
       hiddenLinks.add(link);
     });
-    link.addEventListener("mouseleave", () => restoreHref(link));
-    // Restore href and navigate on click
-    link.addEventListener("click", (e) => {
-      if (!hiddenLinks.has(link)) return;
-      e.preventDefault();
-      const url = link.dataset.href;
-      restoreHref(link);
-      if (link.target === "_blank") {
-        window.open(url, "_blank", "noopener,noreferrer");
-      } else {
-        window.location.href = url;
-      }
-    });
+    // The address comes back when the pointer leaves, and before a button
+    // acts, so middle-click and the right-click menu see a real link
+    ["mouseleave", "mousedown", "click"].forEach((type) =>
+      link.addEventListener(type, () => restoreHref(link)),
+    );
   });
 
   // ─── NAV: always visible (no hide on scroll) ───

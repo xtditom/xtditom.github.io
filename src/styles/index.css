@@ -31,7 +31,7 @@
   --c-terminal-bg: #0a0a0a;
   --c-terminal-text: #a3e635;
   --c-terminal-prompt: #34d399;
-  --c-terminal-muted: #71717a;
+  --c-terminal-muted: #8b8b94;
   --c-shadow: #000000;
 
   /* Typography */
@@ -106,12 +106,18 @@ body {
   line-height: 1.6;
 }
 
-/* Hide system cursor on desktop when custom cursor is active */
+/* Hide system cursor on desktop when custom cursor is active.
+   :where() keeps each rule as specific as the element or class alone. */
 @media (hover: hover) and (min-width: 768px) {
-  body {
-    cursor: none;
-  }
-  a, button, input, textarea, select, .tech__item, .featured__image-container, .magnetic-btn {
+  :where(.has-custom-cursor) body,
+  :where(.has-custom-cursor) a,
+  :where(.has-custom-cursor) button,
+  :where(.has-custom-cursor) input,
+  :where(.has-custom-cursor) textarea,
+  :where(.has-custom-cursor) select,
+  :where(.has-custom-cursor) .tech__item,
+  :where(.has-custom-cursor) .featured__image-container,
+  :where(.has-custom-cursor) .magnetic-btn {
     cursor: none;
   }
 }
@@ -187,6 +193,11 @@ img {
 
 .background-visible #webgl-canvas {
   opacity: 1;
+}
+
+/* Light theme: keep the grid faint enough to read over */
+.background-visible:not(.dark) #webgl-canvas {
+  opacity: 0.35;
 }
 
 #app {
@@ -537,6 +548,9 @@ img {
   .nav-hud__logo {
     font-size: 1.125rem;
   }
+}
+
+@media (min-width: 1024px) {
   .nav-hud__links {
     display: flex;
   }
@@ -558,7 +572,9 @@ img {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  padding: var(--nav-height) 0 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   opacity: 0;
   pointer-events: none;
   font-family: var(--font-mono);
@@ -581,6 +597,8 @@ img {
   gap: 2rem;
   width: 100%;
   padding: 0 1.5rem;
+  /* Centred when it fits, scrollable from the top when it does not */
+  margin: auto 0;
 }
 
 .mobile-menu__link,
@@ -630,7 +648,12 @@ img {
   color: var(--c-accent);
 }
 
-@media (min-width: 768px) {
+@media (max-height: 600px) {
+  .mobile-menu__inner { gap: 0.25rem; }
+  .mobile-menu__link { font-size: 1.125rem; padding: 0.5rem 0; }
+}
+
+@media (min-width: 1024px) {
   .mobile-menu { display: none; }
 }
 
@@ -1588,7 +1611,7 @@ img {
 }
 
 .terminal__input::placeholder {
-  color: #3f3f46;
+  color: var(--c-terminal-muted);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -1871,8 +1894,8 @@ img {
   opacity: 0.3;
 }
 
-/* Hide custom cursor on touch devices */
-@media (hover: none) {
+/* Hide custom cursor on touch devices and narrow windows */
+@media (hover: none), (max-width: 767px) {
   .cursor-dot, .cursor-ring { display: none; }
 }
 

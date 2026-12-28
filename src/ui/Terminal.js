@@ -38,8 +38,8 @@ export class Terminal {
 ██╔╝ ██╗   ██║   ██████╔╝██║   ██║   ╚██████╔╝██║ ╚═╝ ██║
 ╚═╝  ╚═╝   ╚═╝   ╚═════╝ ╚═╝   ╚═╝    ╚═════╝ ╚═╝     ╚═╝</pre>
 <div style="color:#34d399;font-weight:700">XTDITOM OS v2.0 — Student Developer & Open-Source Contributor</div>
-<div><span style="color:#71717a">──────────────────────────────────────────────────────</span></div>
-<div><span style="color:#71717a">(c) 2026 Ditom Baroi Antu. All rights reserved.</span></div><br>
+<div><span style="color:var(--c-terminal-muted)">──────────────────────────────────────────────────────</span></div>
+<div><span style="color:var(--c-terminal-muted)">(c) 2026 Ditom Baroi Antu. All rights reserved.</span></div><br>
 <div>Type <span style="color:#fff;font-weight:700">'help'</span> to see available commands.</div>`;
     } else {
       // Mobile: clean card-style banner (no block art) with a styled "[ XTDITOM ]" header
@@ -48,10 +48,10 @@ export class Terminal {
   <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.5rem">
     <div style="width:8px;height:8px;border-radius:50%;background:#a3e635;box-shadow:0 0 8px #a3e635;flex-shrink:0"></div>
     <span style="color:#a3e635;font-weight:800;font-size:1rem;letter-spacing:0.12em">[ XTDITOM ]</span>
-    <span style="color:#52525b;font-size:0.7rem;margin-left:auto">OS v2.0</span>
+    <span style="color:var(--c-terminal-muted);font-size:0.7rem;margin-left:auto">OS v2.0</span>
   </div>
   <div style="color:#34d399;font-size:0.75rem;font-weight:600;margin-bottom:0.25rem">Student Developer &amp; Open-Source Contributor</div>
-  <div style="color:#3f3f46;font-size:0.65rem">(c) 2026 Ditom Baroi Antu. All rights reserved.</div>
+  <div style="color:var(--c-terminal-muted);font-size:0.65rem">(c) 2026 Ditom Baroi Antu. All rights reserved.</div>
 </div>
 <div style="margin-top:0.25rem">Type <span style="color:#fff;font-weight:700">'help'</span> for commands.</div>`;
     }
@@ -400,7 +400,7 @@ export class Terminal {
     //\\\\\\\\\\\\\\
    //  \\\\\\\\\\\\\\
   //    \\\\\\\\\\\\\\
-</pre><div><span style="color:#fff;font-weight:700">ditom@sys_00</span><br><span style="color:#52525b">-------------------------</span><br><span style="color:#34d399;font-weight:700">OS:</span> XTDITOM OS v2.0<br><span style="color:#34d399;font-weight:700">Host:</span> Workstation // SYS_00<br><span style="color:#34d399;font-weight:700">Renderer:</span> Three.js r${REVISION}<br><span style="color:#34d399;font-weight:700">CPU:</span> Ryzen 5 5600GT<br><span style="color:#34d399;font-weight:700">GPU:</span> Radeon Vega 7<br><span style="color:#34d399;font-weight:700">Memory:</span> 16GB Dual Channel<br><span style="color:#34d399;font-weight:700">Uptime:</span> 18 Years</div></div>`);
+</pre><div><span style="color:#fff;font-weight:700">ditom@sys_00</span><br><span style="color:var(--c-terminal-muted)">-------------------------</span><br><span style="color:#34d399;font-weight:700">OS:</span> XTDITOM OS v2.0<br><span style="color:#34d399;font-weight:700">Host:</span> Workstation // SYS_00<br><span style="color:#34d399;font-weight:700">Renderer:</span> Three.js r${REVISION}<br><span style="color:#34d399;font-weight:700">CPU:</span> Ryzen 5 5600GT<br><span style="color:#34d399;font-weight:700">GPU:</span> Radeon Vega 7<br><span style="color:#34d399;font-weight:700">Memory:</span> 16GB Dual Channel<br><span style="color:#34d399;font-weight:700">Uptime:</span> 18 Years</div></div>`);
       // Show ASCII art on desktop
       const isMobileNeofetch = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
       if (!isMobileNeofetch) {
@@ -481,7 +481,7 @@ export class Terminal {
 
       setTimeout(() => {
         this._print(
-          `<div style="color:#71717a;margin-left:1rem;margin-top:0.5rem">Session terminated. Type <span style="color:#fff;font-weight:700">'start'</span> to reboot.</div>`,
+          `<div style="color:var(--c-terminal-muted);margin-left:1rem;margin-top:0.5rem">Session terminated. Type <span style="color:#fff;font-weight:700">'start'</span> to reboot.</div>`,
         );
         this.input.disabled = false;
         this.input.focus();
@@ -498,7 +498,7 @@ export class Terminal {
 &nbsp;&nbsp;&nbsp;&nbsp;<a href="https://chromewebstore.google.com/detail/fckmlnagohleefboaleepppikpdkckjn" target="_blank" style="color:#60a5fa">Chrome</a> · <a href="https://addons.mozilla.org/en-US/firefox/addon/yourdynamicdashboard/" target="_blank" style="color:#60a5fa">Firefox</a> · <a href="https://microsoftedge.microsoft.com/addons/detail/yourdynamicdashboard/phhofebhbmicnfhmmdgikiddaboljnec" target="_blank" style="color:#60a5fa">Edge</a> · <a href="https://github.com/xtditom/YourDynamicDashboard" target="_blank" style="color:#60a5fa">GitHub</a> · <a href="/ydd/" target="_blank" style="color:#60a5fa">Demo</a><br><br>
 <span style="color:#a3e635;font-weight:700">02.</span> <span style="color:#fff;font-weight:700">XTDITOM Portfolio v2.0</span><br>
 &nbsp;&nbsp;&nbsp;&nbsp;3D interactive OS-themed portfolio — Three.js, GSAP, Vite.<br>
-&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://ditom.me" target="_blank" style="color:#60a5fa">Live</a> · <a href="https://github.com/xtditom/portfolio" target="_blank" style="color:#60a5fa">GitHub</a>
+&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://ditom.me" target="_blank" style="color:#60a5fa">Live</a> · <a href="https://github.com/xtditom/xtditom.github.io" target="_blank" style="color:#60a5fa">GitHub</a>
 </div>`);
 
       // ═══════════════════════════════════════════════════
@@ -924,7 +924,7 @@ export class Terminal {
         ctx.fillText(`SCORE: ${score}`, 10, 22);
 
         // Draw controls hint
-        ctx.fillStyle = "#52525b";
+        ctx.fillStyle = "#8b8b94";
         ctx.font = "11px monospace";
         const isMobileSnake = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
         const hint =
@@ -1054,7 +1054,7 @@ export class Terminal {
         const spinLines = this.output.querySelectorAll(".rickroll-spin");
         spinLines.forEach((el) => el.remove());
         this._print(
-          `<div class="rickroll-spin" style="color:#71717a;margin-left:1rem">▶ ${randomSong.title}</div>`,
+          `<div class="rickroll-spin" style="color:var(--c-terminal-muted);margin-left:1rem">▶ ${randomSong.title}</div>`,
         );
         spins++;
 
@@ -1097,7 +1097,7 @@ export class Terminal {
 <span style="color:#a3e635">socials.cfg</span>&nbsp;&nbsp;&nbsp;
 <span style="color:#a3e635">readme.md</span><br>
 <span style="color:#facc15">.env</span>&nbsp;&nbsp;&nbsp;
-<span style="color:#71717a">.gitignore</span>
+<span style="color:var(--c-terminal-muted)">.gitignore</span>
 </div>`);
 
       // ═══════════════════════════════════════════════════
