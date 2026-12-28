@@ -47,51 +47,6 @@
       window.scrollTo(0, 0);
     </script>
 
-    <!-- Tailwind CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: {
-              heading: ["Outfit", "sans-serif"],
-              body: ["Inter", "sans-serif"],
-            },
-            colors: {
-              obsidian: {
-                950: "#0a0908",
-                900: "#120d0a",
-                800: "#1a1410",
-                700: "#231c16",
-                600: "#2d251e",
-              },
-              amber: {
-                400: "#fbbf24",
-                500: "#f59e0b",
-                600: "#d97706",
-              },
-              rust: {
-                500: "#b45309",
-                600: "#92400e",
-                700: "#78350f",
-              },
-              crimson: {
-                500: "#dc2626",
-                600: "#991b1b",
-              },
-              warm: {
-                50: "#faf5f0",
-                100: "#f0e8e0",
-                200: "#e8ddd3",
-                300: "#c4b5a5",
-                400: "#a89888",
-              },
-            },
-          },
-        },
-      };
-    </script>
-
     <!-- GSAP & ScrollTrigger -->
     <script
       src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"
@@ -104,6 +59,8 @@
 
     <!-- Custom Styles -->
     <link rel="stylesheet" href="style.css?v=1.1" />
+    <!-- After style.css, where the Tailwind CDN script used to inject its rules -->
+    <link rel="stylesheet" href="tailwind.css" />
   </head>
 
   <body class="font-body bg-obsidian-950 text-warm-100">
