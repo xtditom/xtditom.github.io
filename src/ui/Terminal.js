@@ -1,5 +1,7 @@
 import gsap from "gsap";
 
+import { saveTheme } from "./theme.js";
+
 /**
  * Terminal CLI — Interactive command-line interface
  * 29 commands: system info, portfolio, communication, visual effects, games, navigation
@@ -368,7 +370,7 @@ export class Terminal {
         terminal: "#terminal",
         contact: "#contact",
       };
-      if (target && sections[target]) {
+      if (target && Object.hasOwn(sections, target)) {
         const section = document.querySelector(sections[target]);
         if (section) this.scrollToSection(section);
         this._print(
@@ -394,7 +396,7 @@ export class Terminal {
           );
         } else {
           document.documentElement.classList.add("dark");
-          localStorage.setItem("theme", "dark");
+          saveTheme("dark");
           if (lightIcon) lightIcon.classList.remove("hidden");
           if (darkIcon) darkIcon.classList.add("hidden");
           this._print(
@@ -411,7 +413,7 @@ export class Terminal {
           );
         } else {
           document.documentElement.classList.remove("dark");
-          localStorage.setItem("theme", "light");
+          saveTheme("light");
           if (lightIcon) lightIcon.classList.add("hidden");
           if (darkIcon) darkIcon.classList.remove("hidden");
           this._print(
@@ -633,7 +635,9 @@ export class Terminal {
       );
       this.input.disabled = true;
 
-      fetch(`https://wttr.in/${encodeURIComponent(city)}?format=j1`)
+      fetch(`https://wttr.in/${encodeURIComponent(city)}?format=j1`, {
+        signal: AbortSignal.timeout(10000),
+      })
         .then((r) => {
           if (!r.ok) throw new Error("City not found");
           return r.json();
@@ -643,13 +647,13 @@ export class Terminal {
           const area = data.nearest_area[0];
           const loc = area.areaName[0].value;
           const country = area.country[0].value;
-          const temp = c.temp_C;
-          const feels = c.FeelsLikeC;
+          const temp = this._sanitize(c.temp_C);
+          const feels = this._sanitize(c.FeelsLikeC);
           const desc = c.weatherDesc[0].value;
-          const wind = c.windspeedKmph;
-          const humidity = c.humidity;
-          const windDir = c.winddir16Point;
-          const uv = c.uvIndex;
+          const wind = this._sanitize(c.windspeedKmph);
+          const humidity = this._sanitize(c.humidity);
+          const windDir = this._sanitize(c.winddir16Point);
+          const uv = this._sanitize(c.uvIndex);
 
           this._print(`<div style="margin-left:1rem;margin-top:0.5rem">
 <span style="color:#fff;font-weight:700">${this._sanitize(loc)}, ${this._sanitize(country)}</span><br>
@@ -854,6 +858,7 @@ export class Terminal {
         }
       };
       cvs.style.pointerEvents = "auto";
+      cvs.style.touchAction = "none";
       cvs.addEventListener("touchstart", touchStartHandler, { passive: true });
       cvs.addEventListener("touchend", touchEndHandler, { passive: true });
 
@@ -1119,7 +1124,7 @@ export class Terminal {
             this._print(
               `<div style="color:#facc15;margin-left:1rem;margin-top:0.25rem">Opening... <a href="${pick.url}" target="_blank" style="color:#60a5fa">Click here if blocked</a></div>`,
             );
-            window.open(pick.url, "_blank");
+            window.open(pick.url, "_blank", "noopener");
             this.input.disabled = false;
             this.input.focus();
           }, 1000);
@@ -1191,7 +1196,7 @@ website&nbsp;&nbsp;&nbsp;= <a href="https://ditom.me" target="_blank" style="col
         this._print(
           `<div style="color:#f87171;margin-left:1rem">Usage: cat [filename] — Try 'ls' to see available files.</div>`,
         );
-      } else if (files[file]) {
+      } else if (Object.hasOwn(files, file)) {
         this._print(files[file]);
       } else {
         this._print(

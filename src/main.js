@@ -9,6 +9,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { loadContributionChart } from "./ui/ContributionChart.js";
 import { Terminal } from "./ui/Terminal.js";
+import { saveTheme, hasSavedTheme } from "./ui/theme.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -292,6 +293,7 @@ document.addEventListener("DOMContentLoaded", () => {
           stagger: 0.1,
           ease: "power3.out",
           overwrite: true,
+          clearProps: "transform",
         }),
     });
 
@@ -348,12 +350,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const isDark = document.documentElement.classList.contains("dark");
       if (isDark) {
         document.documentElement.classList.remove("dark");
-        localStorage.setItem("theme", "light");
+        saveTheme("light");
         iconSun.classList.add("hidden");
         iconMoon.classList.remove("hidden");
       } else {
         document.documentElement.classList.add("dark");
-        localStorage.setItem("theme", "dark");
+        saveTheme("dark");
         iconMoon.classList.add("hidden");
         iconSun.classList.remove("hidden");
       }
@@ -382,7 +384,7 @@ document.addEventListener("DOMContentLoaded", () => {
   window
     .matchMedia("(prefers-color-scheme: dark)")
     .addEventListener("change", (e) => {
-      if (localStorage.getItem("theme") === null) {
+      if (!hasSavedTheme()) {
         if (e.matches) {
           document.documentElement.classList.add("dark");
           iconSun?.classList.remove("hidden");
@@ -537,10 +539,21 @@ document.addEventListener("DOMContentLoaded", () => {
       ringX = 0,
       ringY = 0;
 
+    // Nothing to draw until the pointer is known, or after it leaves the window
+    const setShown = (shown) => {
+      dot.style.visibility = ring.style.visibility = shown ? "" : "hidden";
+    };
+    setShown(false);
     window.addEventListener("mousemove", (e) => {
       dotX = e.clientX;
       dotY = e.clientY;
+      if (dot.style.visibility) {
+        ringX = dotX;
+        ringY = dotY;
+        setShown(true);
+      }
     });
+    document.documentElement.addEventListener("mouseleave", () => setShown(false));
 
     const follow = reducedMotion ? 1 : 0.15;
     const cursorLoop = () => {

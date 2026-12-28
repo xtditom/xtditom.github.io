@@ -7,7 +7,7 @@ An interactive portfolio by Ditom Baroi Antu. It brings featured projects, a bro
 ## Highlights
 
 - **3D background.** After about five seconds, the Three.js scene fades in. The grid rotates and the camera shifts as you scroll, while waves move across the mesh and particles rise and fade. Light and dark themes have distinct palettes, and the mobile layout uses a CSS background.
-- **Scroll animations.** Section headings and cards reveal once per page load. Reloading returns to the top, and the desktop background skips rising particles when reduced motion is requested.
+- **Scroll animations.** Section headings and cards reveal once per page load. Reloading returns to the top. With the reduced-motion setting on, both pages skip their animations.
 - **Contribution calendar.** The Tech Explorer displays the past year of GitHub activity with gaps between months, readable theme colors, and horizontal scrolling on narrow screens.
 - **Browser terminal and contact.** Use the terminal to explore the portfolio, change the theme, play Snake, or send a message. The contact form and terminal `mail` command both use Formspree.
 
@@ -67,6 +67,7 @@ Commands such as `ping` and `hack` are simulations. The contact form and `mail` 
 | [`ydd/`](ydd/) | YourDynamicDashboard project page, with React and OGL for its SideRays effect |
 | [`public/`](public/) | Static assets and the custom domain file |
 | [`vite.config.js`](vite.config.js) | Build configuration for `/` and `/ydd/` |
+| [`tailwind.config.js`](tailwind.config.js) | Tailwind theme for the `/ydd/` page |
 
 ## Hosting and services
 
