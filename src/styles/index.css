@@ -710,16 +710,36 @@ img {
   font-weight: 900;
 }
 
+/* The headings around the highlights get their own stacking context, so the
+   green bar (z-index -1) stays behind the text and in front of the page. */
+.section__title,
+.contact__title,
+.hero__name {
+  isolation: isolate;
+}
+
+/* The text is clipped on the element and the bar is drawn by ::before.
+   Firefox paints a solid box if one background mixes text and box clipping. */
 .section__title-highlight,
 .hero__name-highlight {
   --highlight-progress: 100%;
-  background-image:
-    linear-gradient(to right, #000 var(--highlight-progress), var(--c-text-heading) 0),
-    linear-gradient(to right, var(--highlight-color) var(--highlight-progress), transparent 0);
-  background-clip: text, padding-box;
+  background-image: linear-gradient(to right, #000 var(--highlight-progress), var(--c-text-heading) 0);
+  -webkit-background-clip: text;
+  background-clip: text;
   color: transparent;
   position: relative;
   display: inline-block;
+}
+
+.section__title-highlight::before,
+.hero__name-highlight::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--highlight-progress);
+  background: var(--highlight-color);
+  pointer-events: none;
+  z-index: -1;
 }
 
 .section__title-highlight {
@@ -730,12 +750,7 @@ img {
 }
 
 .section__title-highlight::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--highlight-progress);
   box-shadow: var(--shadow-sm);
-  pointer-events: none;
 }
 
 .dark .section__title-highlight {
@@ -746,6 +761,11 @@ img {
   .section__title-highlight, .hero__name-highlight {
     background: none;
     color: CanvasText;
+  }
+
+  .section__title-highlight::before,
+  .hero__name-highlight::before {
+    display: none;
   }
 }
 
@@ -806,7 +826,7 @@ img {
   width: var(--highlight-progress);
   background: var(--c-accent-glow);
   filter: blur(20px);
-  z-index: -1;
+  z-index: -2;
   opacity: 0;
   transition: opacity 0.6s ease;
 }

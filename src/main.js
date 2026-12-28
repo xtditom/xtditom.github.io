@@ -539,47 +539,46 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ─── HIDE LINK PREVIEW IN BROWSER STATUSBAR ───
-  // Remove href on hover/focus so the browser doesn't show the URL preview,
-  // then restore it when the user leaves or the link activates.
+  // Remove href while the pointer is over a link so the browser doesn't show
+  // the URL preview. A link without href cannot hold focus, so keyboard use
+  // always gets it back first.
+  const hiddenLinks = new Set();
+  const restoreHref = (link) => {
+    if (!hiddenLinks.delete(link)) return;
+    link.setAttribute("href", link.dataset.href);
+    delete link.dataset.href;
+  };
+
+  // Tab must find every link, including the one resting under the pointer
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Tab") hiddenLinks.forEach(restoreHref);
+    },
+    true,
+  );
+
   document.querySelectorAll("a[href]").forEach((link) => {
-    const realHref = link.getAttribute("href");
     // Skip anchor links (#section) — they don't show a preview
-    if (realHref.startsWith("#")) return;
+    if (link.getAttribute("href").startsWith("#")) return;
 
     link.addEventListener("mouseenter", () => {
+      if (link === document.activeElement || hiddenLinks.has(link)) return;
       link.dataset.href = link.getAttribute("href");
       link.removeAttribute("href");
+      hiddenLinks.add(link);
     });
-    link.addEventListener("mouseleave", () => {
-      if (link.dataset.href) {
-        link.setAttribute("href", link.dataset.href);
-        delete link.dataset.href;
-      }
-    });
-    link.addEventListener("focus", () => {
-      link.dataset.href = link.getAttribute("href");
-      link.removeAttribute("href");
-    });
-    link.addEventListener("blur", () => {
-      if (link.dataset.href) {
-        link.setAttribute("href", link.dataset.href);
-        delete link.dataset.href;
-      }
-    });
+    link.addEventListener("mouseleave", () => restoreHref(link));
     // Restore href and navigate on click
     link.addEventListener("click", (e) => {
-      if (link.dataset.href) {
-        e.preventDefault();
-        const url = link.dataset.href;
-        link.setAttribute("href", url);
-        delete link.dataset.href;
-        if (link.target === "_blank") {
-          window.open(url, "_blank", "noopener,noreferrer");
-        } else if (url.startsWith("mailto:")) {
-          window.location.href = url;
-        } else {
-          window.location.href = url;
-        }
+      if (!hiddenLinks.has(link)) return;
+      e.preventDefault();
+      const url = link.dataset.href;
+      restoreHref(link);
+      if (link.target === "_blank") {
+        window.open(url, "_blank", "noopener,noreferrer");
+      } else {
+        window.location.href = url;
       }
     });
   });

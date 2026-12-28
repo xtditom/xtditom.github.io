@@ -96,9 +96,9 @@ export class Terminal {
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
         this._navigateHistory(1);
-      } else if (e.key === "Tab") {
-        e.preventDefault();
-        this._autocomplete();
+      } else if (e.key === "Tab" && !e.shiftKey) {
+        // Keep Tab only when it completes something, so focus can move on
+        if (this._autocomplete()) e.preventDefault();
       }
     });
   }
@@ -118,7 +118,7 @@ export class Terminal {
 
   _autocomplete() {
     const partial = this.input.value.trim().toLowerCase();
-    if (!partial) return;
+    if (!partial) return false;
     const allCommands = [
       "help",
       "whoami",
@@ -149,7 +149,9 @@ export class Terminal {
       "glitch",
     ];
     const match = allCommands.find((c) => c.startsWith(partial));
-    if (match) this.input.value = match;
+    if (!match || match === this.input.value) return false;
+    this.input.value = match;
+    return true;
   }
 
   _processInput() {
