@@ -1,7 +1,7 @@
 import gsap from "gsap";
 
 import { saveTheme } from "./theme.js";
-import { getAge, getYear } from "./profile.js";
+import { getAge, getYear, SKILLS } from "./profile.js";
 
 /**
  * Terminal CLI — Interactive command-line interface
@@ -319,7 +319,7 @@ export class Terminal {
       );
     } else if (cmd === "skills") {
       this._print(
-        `<div style="color:#a3e635;margin-left:1rem">HTML5, CSS3, JavaScript (ES6+), Three.js, GSAP, Tailwind CSS v4, Next.js, Python, C++</div>`,
+        `<div style="color:#a3e635;margin-left:1rem"><span style="color:#fff;font-weight:700">Current Arsenal:</span> ${SKILLS.arsenal.join(", ")}<br><span style="color:#fff;font-weight:700">Actively Exploring:</span> ${SKILLS.exploring.join(", ")}</div>`,
       );
     } else if (cmd === "sudo") {
       this._print(
@@ -1040,10 +1040,8 @@ export class Terminal {
 &nbsp;&nbsp;• Open-source contributor on GitHub (@xtditom)<br>
 &nbsp;&nbsp;• Self-taught developer since age 16<br><br>
 <span style="color:#fff;font-weight:700">SKILLS</span><br>
-&nbsp;&nbsp;• HTML5, CSS3, JavaScript (ES6+)<br>
-&nbsp;&nbsp;• Three.js, GSAP, Tailwind CSS<br>
-&nbsp;&nbsp;• Git, GitHub, Browser APIs<br>
-&nbsp;&nbsp;• Learning: Next.js, TypeScript, Python, Node.js
+&nbsp;&nbsp;• ${SKILLS.arsenal.join(", ")}<br>
+&nbsp;&nbsp;• Exploring: ${SKILLS.exploring.join(", ")}
 </div>`,
         "readme.md": `<div style="margin-left:1rem">
 <span style="color:#fff;font-weight:700"># XTDITOM OS v2.0</span><br><br>

@@ -3,6 +3,12 @@
 const BIRTH_YEAR = 2008;
 const BIRTH_MONTH = 4; // April
 
+// Keep in step with the Tech Explorer lists in index.html
+export const SKILLS = {
+  arsenal: ["HTML", "CSS", "JavaScript", "Python", "Git", "GitHub", "Node.js", "VS Code", "Cloudflare", "Photoshop", "Premiere Pro"],
+  exploring: ["AI", "Science", "Linux", "UI/UX Design", "TypeScript", "Video Editing", "System Customization"],
+};
+
 export function getAge(now = new Date()) {
   const hadBirthday = now.getMonth() + 1 >= BIRTH_MONTH;
   return now.getFullYear() - BIRTH_YEAR - (hadBirthday ? 0 : 1);
