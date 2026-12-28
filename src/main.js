@@ -10,6 +10,7 @@ import Lenis from "lenis";
 import { loadContributionChart } from "./ui/ContributionChart.js";
 import { Terminal } from "./ui/Terminal.js";
 import { saveTheme, hasSavedTheme } from "./ui/theme.js";
+import { getAge, getYear, articleFor } from "./ui/profile.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -37,6 +38,13 @@ const hasWebGL = (() => {
 document.addEventListener("DOMContentLoaded", () => {
   window.scrollTo(0, 0);
   document.body.style.overflow = "hidden";
+
+  // The HTML holds today's values; these keep them current
+  const fill = (selector, value) =>
+    document.querySelectorAll(selector).forEach((el) => (el.textContent = value));
+  fill("[data-age]", getAge());
+  fill("[data-age-article]", articleFor(getAge()));
+  fill("[data-year]", getYear());
 
   const contributionChart = document.querySelector(".tech__github-chart");
   if (contributionChart) {

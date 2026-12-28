@@ -1,6 +1,7 @@
 import gsap from "gsap";
 
 import { saveTheme } from "./theme.js";
+import { getAge, getYear } from "./profile.js";
 
 /**
  * Terminal CLI — Interactive command-line interface
@@ -41,7 +42,7 @@ export class Terminal {
 ╚═╝  ╚═╝   ╚═╝   ╚═════╝ ╚═╝   ╚═╝    ╚═════╝ ╚═╝     ╚═╝</pre>
 <div style="color:#34d399;font-weight:700">XTDITOM OS v2.0 — Student Developer & Open-Source Contributor</div>
 <div><span style="color:var(--c-terminal-muted)">──────────────────────────────────────────────────────</span></div>
-<div><span style="color:var(--c-terminal-muted)">(c) 2026 Ditom Baroi Antu. All rights reserved.</span></div><br>
+<div><span style="color:var(--c-terminal-muted)">(c) ${getYear()} Ditom Baroi Antu. All rights reserved.</span></div><br>
 <div>Type <span style="color:#fff;font-weight:700">'help'</span> to see available commands.</div>`;
     } else {
       // Mobile: clean card-style banner (no block art) with a styled "[ XTDITOM ]" header
@@ -53,7 +54,7 @@ export class Terminal {
     <span style="color:var(--c-terminal-muted);font-size:0.7rem;margin-left:auto">OS v2.0</span>
   </div>
   <div style="color:#34d399;font-size:0.75rem;font-weight:600;margin-bottom:0.25rem">Student Developer &amp; Open-Source Contributor</div>
-  <div style="color:var(--c-terminal-muted);font-size:0.65rem">(c) 2026 Ditom Baroi Antu. All rights reserved.</div>
+  <div style="color:var(--c-terminal-muted);font-size:0.65rem">(c) ${getYear()} Ditom Baroi Antu. All rights reserved.</div>
 </div>
 <div style="margin-top:0.25rem">Type <span style="color:#fff;font-weight:700">'help'</span> for commands.</div>`;
     }
@@ -314,7 +315,7 @@ export class Terminal {
       // ═══════════════════════════════════════════════════
     } else if (cmd === "whoami") {
       this._print(
-        `<div style="color:#a3e635;margin-left:1rem">Ditom Baroi Antu. 18-year-old student developer from Dhaka, Bangladesh. Currently exploring the Tech World &amp; Planning my future in it.</div>`,
+        `<div style="color:#a3e635;margin-left:1rem">Ditom Baroi Antu. ${getAge()}-year-old student developer from Dhaka, Bangladesh. Currently exploring the Tech World &amp; Planning my future in it.</div>`,
       );
     } else if (cmd === "skills") {
       this._print(
@@ -430,7 +431,7 @@ export class Terminal {
     //\\\\\\\\\\\\\\
    //  \\\\\\\\\\\\\\
   //    \\\\\\\\\\\\\\
-</pre><div><span style="color:#fff;font-weight:700">ditom@sys_00</span><br><span style="color:var(--c-terminal-muted)">-------------------------</span><br><span style="color:#34d399;font-weight:700">OS:</span> XTDITOM OS v2.0<br><span style="color:#34d399;font-weight:700">Host:</span> Workstation // SYS_00<br><span style="color:#34d399;font-weight:700">Renderer:</span> Three.js r${__THREE_REVISION__}<br><span style="color:#34d399;font-weight:700">CPU:</span> Ryzen 5 5600GT<br><span style="color:#34d399;font-weight:700">GPU:</span> Radeon Vega 7<br><span style="color:#34d399;font-weight:700">Memory:</span> 16GB Dual Channel<br><span style="color:#34d399;font-weight:700">Uptime:</span> 18 Years</div></div>`);
+</pre><div><span style="color:#fff;font-weight:700">ditom@sys_00</span><br><span style="color:var(--c-terminal-muted)">-------------------------</span><br><span style="color:#34d399;font-weight:700">OS:</span> XTDITOM OS v2.0<br><span style="color:#34d399;font-weight:700">Host:</span> Workstation // SYS_00<br><span style="color:#34d399;font-weight:700">Renderer:</span> Three.js r${__THREE_REVISION__}<br><span style="color:#34d399;font-weight:700">CPU:</span> Ryzen 5 5600GT<br><span style="color:#34d399;font-weight:700">GPU:</span> Radeon Vega 7<br><span style="color:#34d399;font-weight:700">Memory:</span> 16GB Dual Channel<br><span style="color:#34d399;font-weight:700">Uptime:</span> ${getAge()} Years</div></div>`);
       // Show ASCII art on desktop
       const isMobileNeofetch = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
       if (!isMobileNeofetch) {
@@ -1030,12 +1031,12 @@ export class Terminal {
         "resume.txt": `<div style="margin-left:1rem">
 <span style="color:#fff;font-weight:700">═══ RESUME ═══</span><br><br>
 <span style="color:#34d399;font-weight:700">Name:</span> Ditom Baroi Antu<br>
-<span style="color:#34d399;font-weight:700">Age:</span> 18<br>
+<span style="color:#34d399;font-weight:700">Age:</span> ${getAge()}<br>
 <span style="color:#34d399;font-weight:700">Location:</span> Dhaka, Bangladesh<br>
-<span style="color:#34d399;font-weight:700">Education:</span> Class XII Student<br>
-<span style="color:#34d399;font-weight:700">Focus:</span> Web Development &amp; Open Source<br><br>
+<span style="color:#34d399;font-weight:700">Occupation:</span> Student<br>
+<span style="color:#34d399;font-weight:700">Focus:</span> Science, AI, Open Source Development<br><br>
 <span style="color:#fff;font-weight:700">EXPERIENCE</span><br>
-&nbsp;&nbsp;• Creator of YourDynamicDashboard (Chrome Extension)<br>
+&nbsp;&nbsp;• Creator of YourDynamicDashboard (browser extension on the Chrome, Firefox and Edge stores)<br>
 &nbsp;&nbsp;• Open-source contributor on GitHub (@xtditom)<br>
 &nbsp;&nbsp;• Self-taught developer since age 16<br><br>
 <span style="color:#fff;font-weight:700">SKILLS</span><br>
