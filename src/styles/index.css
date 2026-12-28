@@ -646,6 +646,8 @@ img {
   align-items: center;
   padding: 0 1.5rem;
   padding-top: var(--nav-height);
+  /* Keep the side slide-in offsets from widening the page on phones. */
+  overflow-x: clip;
 }
 
 @media (min-width: 768px) {
