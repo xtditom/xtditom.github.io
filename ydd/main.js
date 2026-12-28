@@ -16,24 +16,9 @@ document.addEventListener('DOMContentLoaded', () => {
     window.scrollTo(0, 0);
   });
 
-  /* ─── GSAP Guard — Bail gracefully if CDN failed ─── */
-  if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
-    console.warn('GSAP or ScrollTrigger not loaded. Animations disabled.');
-    // Still show all content that was hidden for animation
-    document.querySelectorAll('[data-src]').forEach(el => {
-      if (el.tagName === 'IMG') {
-        el.src = el.dataset.src;
-        el.style.opacity = '1';
-      }
-    });
-    return;
-  }
-
-  /* ─── GSAP Registration ─── */
-  gsap.registerPlugin(ScrollTrigger);
-
   /* ─── Touch Device Detection ─── */
   const isTouchDevice = window.matchMedia('(hover: none)').matches;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ─── DOM References ─── */
   const navbar = document.getElementById('navbar');
@@ -58,6 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
     mobileMenu.classList.toggle('open', isOpen);
     mobileOverlay.classList.toggle('open', isOpen);
     hamburger.classList.toggle('active', isOpen);
+    hamburger.setAttribute('aria-expanded', String(isOpen));
     document.body.style.overflow = isOpen ? 'hidden' : '';
   };
 
@@ -66,6 +52,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.querySelectorAll('#mobile-menu a').forEach(link => {
     link.addEventListener('click', () => toggleMobileMenu(false));
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !mobileMenu.classList.contains('open')) return;
+    toggleMobileMenu(false);
+    hamburger.focus();
+  });
+
+  // Wide screens have no menu button, so never leave the menu open there
+  window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+    if (e.matches && mobileMenu.classList.contains('open')) toggleMobileMenu(false);
   });
 
   /* ─── Smooth Scroll for Anchor Links ─── */
@@ -78,43 +75,135 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         const offset = navbar.offsetHeight + 16;
         const top = target.getBoundingClientRect().top + window.scrollY - offset;
-        window.scrollTo({ top, behavior: 'smooth' });
+        window.scrollTo({ top, behavior: reducedMotion ? 'instant' : 'smooth' });
       }
     });
   });
 
-  /* ─── Hero Entrance Animation ─── */
-  const heroTl = gsap.timeline({
-    defaults: { ease: 'power4.out', duration: 1 }
-  });
+  /* ─── Lazy Loading with IntersectionObserver ─── */
+  const lazyTargets = document.querySelectorAll('[data-src]');
 
-  heroTl
-    .from('#hero-badge', {
-      y: 24,
-      opacity: 0,
-      duration: 0.7,
-    })
-    .from('#hero-title', {
-      y: 50,
-      opacity: 0,
-      duration: 1.1,
-    }, '-=0.45')
-    .from('#hero-subtitle', {
-      y: 30,
-      opacity: 0,
-      duration: 0.8,
-    }, '-=0.6')
-    .from('#hero-buttons', {
-      y: 30,
-      opacity: 0,
-      duration: 0.8,
-    }, '-=0.5')
-    .from('#hero-image', {
-      y: 60,
-      opacity: 0,
-      scale: 0.97,
-      duration: 1.3,
-    }, '-=0.55');
+  const lazyObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          if (el.tagName === 'IMG') {
+            el.src = el.dataset.src;
+            el.addEventListener('load', () => {
+              el.removeAttribute('data-src');
+              el.classList.add('lazy-loaded');
+            }, { once: true });
+          }
+          lazyObserver.unobserve(el);
+        }
+      });
+    },
+    {
+      rootMargin: '300px 0px',
+      threshold: 0.01,
+    }
+  );
+
+  lazyTargets.forEach(el => lazyObserver.observe(el));
+
+  /* ─── YouTube Click-to-Load ─── */
+  if (videoWrapper) {
+    videoWrapper.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = 'https://www.youtube.com/embed/FaX-uawBMJw?autoplay=1&rel=0&modestbranding=1';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.allowFullscreen = true;
+      iframe.title = 'YourDynamicDashboard Demo';
+
+      videoWrapper.replaceChildren(iframe);
+      videoWrapper.style.cursor = 'default';
+    });
+  }
+
+  /* ─── Footer Year ─── */
+  const yearEl = document.getElementById('footer-year');
+  if (yearEl) {
+    yearEl.textContent = new Date().getFullYear();
+  }
+
+  /* ─── Install Modal Control ─── */
+  const installModal = document.getElementById('install-modal');
+  const desktopInstallBtn = document.getElementById('install-btn-desktop');
+  const mobileInstallBtn = document.getElementById('install-btn-mobile');
+  const closeModalBtn = document.getElementById('close-modal');
+
+  let modalOpener = null;
+  let hideTimer = null;
+  const setPageInert = (inert) => {
+    for (const el of document.body.children) {
+      if (el !== installModal) el.inert = inert;
+    }
+  };
+
+  const openModal = (opener) => {
+    if (installModal) {
+      clearTimeout(hideTimer);
+      modalOpener = opener;
+      installModal.classList.remove('hidden');
+      installModal.setAttribute('aria-hidden', 'false');
+      setPageInert(true);
+      setTimeout(() => {
+        installModal.classList.add('open');
+        closeModalBtn?.focus({ preventScroll: true });
+      }, 10);
+      document.body.style.overflow = 'hidden';
+    }
+  };
+
+  const closeModal = () => {
+    if (installModal) {
+      installModal.classList.remove('open');
+      installModal.setAttribute('aria-hidden', 'true');
+      setPageInert(false);
+      hideTimer = setTimeout(() => {
+        installModal.classList.add('hidden');
+      }, 300);
+      if (!mobileMenu.classList.contains('open')) {
+        document.body.style.overflow = '';
+      }
+      // The mobile "Install" link is hidden with its menu, so return to the menu button
+      const back = mobileMenu.contains(modalOpener) ? hamburger : modalOpener;
+      back?.focus({ preventScroll: true });
+    }
+  };
+
+  if (desktopInstallBtn) {
+    desktopInstallBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      openModal(e.currentTarget);
+    });
+  }
+
+  if (mobileInstallBtn) {
+    mobileInstallBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      openModal(e.currentTarget);
+    });
+  }
+
+  if (closeModalBtn) {
+    closeModalBtn.addEventListener('click', closeModal);
+  }
+
+  if (installModal) {
+    installModal.addEventListener('click', (e) => {
+      if (e.target === installModal) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && installModal.classList.contains('open')) {
+        closeModal();
+      }
+    });
+  }
 
   /* ─── Typewriter Effect ─── */
   const typewriterEl = document.getElementById('typewriter-text');
@@ -159,7 +248,45 @@ document.addEventListener('DOMContentLoaded', () => {
     typewriterTimer = setTimeout(typewrite, typeSpeed);
   };
 
-  typewriterTimer = setTimeout(typewrite, 1200);
+  if (reducedMotion) typewriterEl.textContent = phrases[0];
+  else typewriterTimer = setTimeout(typewrite, 1200);
+
+  /* ─── Everything below is animation ─── */
+  if (reducedMotion || typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* ─── Hero Entrance Animation ─── */
+  const heroTl = gsap.timeline({
+    defaults: { ease: 'power4.out', duration: 1 }
+  });
+
+  heroTl
+    .from('#hero-badge', {
+      y: 24,
+      opacity: 0,
+      duration: 0.7,
+    })
+    .from('#hero-title', {
+      y: 50,
+      opacity: 0,
+      duration: 1.1,
+    }, '-=0.45')
+    .from('#hero-subtitle', {
+      y: 30,
+      opacity: 0,
+      duration: 0.8,
+    }, '-=0.6')
+    .from('#hero-buttons', {
+      y: 30,
+      opacity: 0,
+      duration: 0.8,
+    }, '-=0.5')
+    .from('#hero-image', {
+      y: 60,
+      opacity: 0,
+      scale: 0.97,
+      duration: 1.3,
+    }, '-=0.55');
 
   /* ─── ScrollTrigger Reveals ─── */
   const createReveal = (selector, options = {}) => {
@@ -208,6 +335,7 @@ document.addEventListener('DOMContentLoaded', () => {
         toggleActions: 'play none none none',
       },
       delay: i * 0.12,
+      clearProps: 'transform',
     });
   });
 
@@ -329,118 +457,5 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       });
     });
-  }
-
-  /* ─── Lazy Loading with IntersectionObserver ─── */
-  const lazyTargets = document.querySelectorAll('[data-src]');
-
-  const lazyObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          const el = entry.target;
-          if (el.tagName === 'IMG') {
-            el.src = el.dataset.src;
-            el.addEventListener('load', () => {
-              el.removeAttribute('data-src');
-              el.classList.add('lazy-loaded');
-            }, { once: true });
-          }
-          lazyObserver.unobserve(el);
-        }
-      });
-    },
-    {
-      rootMargin: '300px 0px',
-      threshold: 0.01,
-    }
-  );
-
-  lazyTargets.forEach(el => lazyObserver.observe(el));
-
-  /* ─── YouTube Click-to-Load ─── */
-  if (videoWrapper) {
-    videoWrapper.addEventListener('click', () => {
-      const iframe = document.createElement('iframe');
-      iframe.src = 'https://www.youtube.com/embed/FaX-uawBMJw?autoplay=1&rel=0&modestbranding=1';
-      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-      iframe.allowFullscreen = true;
-      iframe.title = 'YourDynamicDashboard Demo';
-
-      videoWrapper.replaceChildren(iframe);
-      videoWrapper.style.cursor = 'default';
-    });
-  }
-
-  /* ─── Footer Year ─── */
-  const yearEl = document.getElementById('footer-year');
-  if (yearEl) {
-    yearEl.textContent = new Date().getFullYear();
-  }
-
-  /* ─── Install Modal Control ─── */
-  const installModal = document.getElementById('install-modal');
-  const desktopInstallBtn = document.getElementById('install-btn-desktop');
-  const mobileInstallBtn = document.getElementById('install-btn-mobile');
-  const closeModalBtn = document.getElementById('close-modal');
-
-  const openModal = () => {
-    if (installModal) {
-      installModal.classList.remove('hidden');
-      setTimeout(() => {
-        installModal.classList.add('open');
-      }, 10);
-      document.body.style.overflow = 'hidden';
-    }
-  };
-
-  const closeModal = () => {
-    if (installModal) {
-      installModal.classList.remove('open');
-      setTimeout(() => {
-        installModal.classList.add('hidden');
-      }, 300);
-      if (!mobileMenu.classList.contains('open')) {
-        document.body.style.overflow = '';
-      }
-    }
-  };
-
-  if (desktopInstallBtn) {
-    desktopInstallBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      openModal();
-    });
-  }
-
-  if (mobileInstallBtn) {
-    mobileInstallBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      openModal();
-    });
-  }
-
-  if (closeModalBtn) {
-    closeModalBtn.addEventListener('click', closeModal);
-  }
-
-  if (installModal) {
-    installModal.addEventListener('click', (e) => {
-      if (e.target === installModal) {
-        closeModal();
-      }
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && installModal.classList.contains('open')) {
-        closeModal();
-      }
-    });
-  }
-
-  /* ─── Accessibility: Reduce Motion ─── */
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    gsap.globalTimeline.timeScale(20);
-    ScrollTrigger.getAll().forEach(st => st.kill());
   }
 });

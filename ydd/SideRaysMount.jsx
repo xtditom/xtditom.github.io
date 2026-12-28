@@ -8,7 +8,7 @@ const mountSideRays = () => {
     const root = createRoot(container);
     root.render(
       <SideRays
-        speed={3}
+        speed={window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 3}
         rayColor1="#d1720c"
         rayColor2="#b89a5f"
         intensity={2}

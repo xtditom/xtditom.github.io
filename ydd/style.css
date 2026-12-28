@@ -581,11 +581,14 @@ img:not([data-src]) {
   padding: 88px 32px 32px;
   padding-top: calc(88px + var(--safe-top));
   padding-right: calc(32px + var(--safe-right));
-  transition: right 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+  visibility: hidden;
+  transition: right 0.45s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 0.45s;
 }
 
 .mobile-menu.open {
   right: 0;
+  visibility: visible;
+  transition: right 0.45s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s;
 }
 
 .mobile-menu a {
@@ -1212,5 +1215,16 @@ img:not([data-src]) {
   .play-btn-circle svg {
     width: 18px;
     height: 18px;
+  }
+}
+
+/* --- Reduced Motion --- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .typewriter-cursor {
+    animation: none;
   }
 }

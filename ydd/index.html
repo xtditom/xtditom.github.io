@@ -140,6 +140,8 @@
           id="hamburger"
           class="hamburger md:hidden"
           aria-label="Toggle menu"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
         >
           <span></span>
           <span></span>
@@ -862,7 +864,14 @@
     <!-- ══════════════════════════════════════
        Scripts & Install Modal
        ══════════════════════════════════════ -->
-    <div id="install-modal" class="modal-overlay hidden" aria-hidden="true">
+    <div
+      id="install-modal"
+      class="modal-overlay hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="install-modal-title"
+      aria-hidden="true"
+    >
       <div
         class="modal-container p-8 max-w-sm w-full mx-4 relative overflow-hidden"
       >
@@ -888,7 +897,7 @@
 
         <!-- Content -->
         <div class="text-center mb-6">
-          <h3 class="font-heading font-bold text-xl text-warm-50 mb-2">
+          <h3 id="install-modal-title" class="font-heading font-bold text-xl text-warm-50 mb-2">
             Choose Your Browser
           </h3>
           <p class="text-warm-300 text-xs leading-relaxed">
