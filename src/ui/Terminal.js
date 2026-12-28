@@ -200,81 +200,76 @@ export class Terminal {
     const rawInput = this.input.value.trim();
     if (rawInput === "") return;
 
-    // Add to history
-    this.history.push(rawInput);
-    this.historyIndex = this.history.length;
-
     const args = rawInput.split(" ").filter(Boolean);
     const cmd = args[0].toLowerCase();
 
     // ── MAIL STATE MACHINE ──
+    // Returns before the history push: what is typed here is private
     if (this.mailState !== "idle") {
-      if (cmd === "cancel" || cmd === "exit" || cmd === "clear") {
-        this.mailState = "idle";
-        if (cmd === "cancel") {
-          this._print(
-            `<div class="mt-2"><span style="color:#fff">${this._sanitize(rawInput)}</span></div><div style="color:#facc15;margin-left:1rem">[ABORTED] Mail protocol terminated.</div>`,
-          );
-          this.input.value = "";
-          return;
-        }
-      } else {
-        this._print(
-          `<div class="mt-2"><span style="color:#fff">${this._sanitize(rawInput)}</span></div>`,
-        );
+      this.historyIndex = this.history.length;
+      this._print(
+        `<div class="mt-2"><span style="color:#fff">${this._sanitize(rawInput)}</span></div>`,
+      );
 
-        if (this.mailState === "awaiting_email") {
-          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-          if (!emailRegex.test(rawInput)) {
-            this._print(
-              `<div style="color:#f87171;margin-left:1rem">Invalid email format. Try again or type 'cancel':</div><div class="mt-1"><span style="color:#34d399;font-weight:700">Email:</span></div>`,
-            );
-            this.input.value = "";
-            return;
-          }
+      // Only the word on its own aborts, so a message may begin with any word
+      if (rawInput.toLowerCase() === "cancel") {
+        this.mailState = "idle";
+        this._print(
+          `<div style="color:#facc15;margin-left:1rem">[ABORTED] Mail protocol terminated.</div>`,
+        );
+      } else if (this.mailState === "awaiting_email") {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(rawInput)) {
+          this._print(
+            `<div style="color:#f87171;margin-left:1rem">Invalid email format. Try again or type 'cancel':</div><div class="mt-1"><span style="color:#34d399;font-weight:700">Email:</span></div>`,
+          );
+        } else {
           this.mailData.email = rawInput;
           this.mailState = "awaiting_message";
           this._print(
             `<div style="color:#a3e635;margin-left:1rem">Email accepted.</div><div class="mt-2"><span style="color:#34d399;font-weight:700">Message:</span></div>`,
           );
-        } else if (this.mailState === "awaiting_message") {
-          this.mailData.message = rawInput;
-          this._print(
-            `<div style="color:#facc15;margin-left:1rem">Transmitting payload to server...</div>`,
-          );
-          this.input.disabled = true;
-
-          fetch("https://formspree.io/f/xpqyjoyj", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              email: this.mailData.email,
-              message: this.mailData.message,
-              _subject: "CLI Terminal Contact",
-            }),
-          })
-            .then((r) => {
-              this._print(
-                r.ok
-                  ? `<div style="color:#34d399;font-weight:700;margin-left:1rem">[OK] Message delivered successfully.</div>`
-                  : `<div style="color:#f87171;margin-left:1rem">[ERROR] Server rejected the payload.</div>`,
-              );
-            })
-            .catch(() => {
-              this._print(
-                `<div style="color:#f87171;margin-left:1rem">[ERROR] Network failure.</div>`,
-              );
-            })
-            .finally(() => {
-              this.mailState = "idle";
-              this.input.disabled = false;
-              this.input.focus();
-            });
         }
-        this.input.value = "";
-        return;
+      } else if (this.mailState === "awaiting_message") {
+        this.mailData.message = rawInput;
+        this._print(
+          `<div style="color:#facc15;margin-left:1rem">Transmitting payload to server...</div>`,
+        );
+        this.input.disabled = true;
+
+        fetch("https://formspree.io/f/xpqyjoyj", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: this.mailData.email,
+            message: this.mailData.message,
+            _subject: "CLI Terminal Contact",
+          }),
+        })
+          .then((r) => {
+            this._print(
+              r.ok
+                ? `<div style="color:#34d399;font-weight:700;margin-left:1rem">[OK] Message delivered successfully.</div>`
+                : `<div style="color:#f87171;margin-left:1rem">[ERROR] Server rejected the payload.</div>`,
+            );
+          })
+          .catch(() => {
+            this._print(
+              `<div style="color:#f87171;margin-left:1rem">[ERROR] Network failure.</div>`,
+            );
+          })
+          .finally(() => {
+            this.mailState = "idle";
+            this.input.disabled = false;
+            this.input.focus();
+          });
       }
+      this.input.value = "";
+      return;
     }
+
+    this.history.push(rawInput);
+    this.historyIndex = this.history.length;
 
     // ── STANDARD COMMANDS ──
     const isMobilePrompt = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
@@ -456,7 +451,7 @@ export class Terminal {
     } else if (cmd === "mail") {
       this.mailState = "awaiting_email";
       this._print(
-        `<div style="color:#a3e635;margin-left:1rem">Initializing direct message protocol...</div><div class="mt-2"><span style="color:#34d399;font-weight:700">Email:</span></div>`,
+        `<div style="color:#a3e635;margin-left:1rem">Initializing direct message protocol... Type 'cancel' to abort.</div><div class="mt-2"><span style="color:#34d399;font-weight:700">Email:</span></div>`,
       );
 
       // ═══════════════════════════════════════════════════
@@ -803,6 +798,7 @@ export class Terminal {
       let dir = { x: 1, y: 0 };
       let nextDir = { x: 1, y: 0 };
       let score = 0;
+      let started = false;
       let gameOver = false;
       this.gameActive = true;
       this.input.disabled = true;
@@ -819,6 +815,13 @@ export class Terminal {
       };
       let food = spawnFood();
 
+      // Before the first move any direction will do; after it, no turning back
+      const steer = (x, y) => {
+        if (started && x === -dir.x && y === -dir.y) return;
+        nextDir = { x, y };
+        started = true;
+      };
+
       // Keyboard controls
       const keyHandler = (e) => {
         if (e.key === "Escape") {
@@ -826,13 +829,10 @@ export class Terminal {
           return;
         }
         if (!e.key.startsWith("Arrow")) return;
-        if (e.key === "ArrowUp" && dir.y !== 1) nextDir = { x: 0, y: -1 };
-        else if (e.key === "ArrowDown" && dir.y !== -1)
-          nextDir = { x: 0, y: 1 };
-        else if (e.key === "ArrowLeft" && dir.x !== 1)
-          nextDir = { x: -1, y: 0 };
-        else if (e.key === "ArrowRight" && dir.x !== -1)
-          nextDir = { x: 1, y: 0 };
+        if (e.key === "ArrowUp") steer(0, -1);
+        else if (e.key === "ArrowDown") steer(0, 1);
+        else if (e.key === "ArrowLeft") steer(-1, 0);
+        else if (e.key === "ArrowRight") steer(1, 0);
         e.preventDefault();
       };
       document.addEventListener("keydown", keyHandler);
@@ -849,13 +849,8 @@ export class Terminal {
         const dy = e.changedTouches[0].clientY - touchStartY;
         const minSwipe = 30;
         if (Math.abs(dx) < minSwipe && Math.abs(dy) < minSwipe) return;
-        if (Math.abs(dx) > Math.abs(dy)) {
-          if (dx > 0 && dir.x !== -1) nextDir = { x: 1, y: 0 };
-          else if (dx < 0 && dir.x !== 1) nextDir = { x: -1, y: 0 };
-        } else {
-          if (dy > 0 && dir.y !== -1) nextDir = { x: 0, y: 1 };
-          else if (dy < 0 && dir.y !== 1) nextDir = { x: 0, y: -1 };
-        }
+        if (Math.abs(dx) > Math.abs(dy)) steer(Math.sign(dx), 0);
+        else steer(0, Math.sign(dy));
       };
       cvs.style.pointerEvents = "auto";
       cvs.style.touchAction = "none";
@@ -883,39 +878,8 @@ export class Terminal {
         );
       };
 
-      // Game loop
-      const gameLoop = setInterval(() => {
-        if (gameOver) {
-          cleanup();
-          return;
-        }
-
-        dir = { ...nextDir };
-        const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
-
-        // Wall collision
-        if (head.x < 0 || head.x >= cols || head.y < 0 || head.y >= rows) {
-          gameOver = true;
-          cleanup();
-          return;
-        }
-
-        // Self collision
-        if (snake.some((s) => s.x === head.x && s.y === head.y)) {
-          gameOver = true;
-          cleanup();
-          return;
-        }
-
-        snake.unshift(head);
-
-        if (head.x === food.x && head.y === food.y) {
-          score += 10;
-          food = spawnFood();
-        } else {
-          snake.pop();
-        }
-
+      // Draws the board as it stands
+      const draw = () => {
         // Draw background
         ctx.fillStyle = "#0a0a0a";
         ctx.fillRect(0, 0, cvs.width, cvs.height);
@@ -978,6 +942,52 @@ export class Terminal {
             ? "Arrow keys to move · ESC to quit"
             : "Swipe to move";
         ctx.fillText(hint, 10, cvs.height - 10);
+
+        if (!started) {
+          ctx.fillStyle = "#fff";
+          ctx.font = "bold 12px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("Swipe or press an arrow key to start", cvs.width / 2, cvs.height / 2 - 30);
+          ctx.textAlign = "start";
+        }
+      };
+      draw();
+
+      // Game loop
+      const gameLoop = setInterval(() => {
+        if (gameOver) {
+          cleanup();
+          return;
+        }
+        if (!started) return;
+
+        dir = { ...nextDir };
+        const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+
+        // Wall collision
+        if (head.x < 0 || head.x >= cols || head.y < 0 || head.y >= rows) {
+          gameOver = true;
+          cleanup();
+          return;
+        }
+
+        // Self collision
+        if (snake.some((s) => s.x === head.x && s.y === head.y)) {
+          gameOver = true;
+          cleanup();
+          return;
+        }
+
+        snake.unshift(head);
+
+        if (head.x === food.x && head.y === food.y) {
+          score += 10;
+          food = spawnFood();
+        } else {
+          snake.pop();
+        }
+
+        draw();
       }, 120);
 
       // ═══════════════════════════════════════════════════
